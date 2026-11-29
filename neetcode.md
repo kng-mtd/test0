@@ -25139,7 +25139,27 @@ class Solution {
 https://neetcode.io/problems/find-kth-bit-in-nth-binary-string/question
 
 ```js
-
+class Solution {
+  /**
+   * @param {number} n
+   * @param {number} k
+   * @return {string}
+   */
+  findKthBit(n, k) {
+    let a = 2 ** n - 1,
+      b = false;
+    while (a > 1) {
+      const c = (a / 2) | 0;
+      if (k <= c) a = c;
+      else if (k > c + 1) {
+        k = 1 + a - k;
+        a = c;
+        b = !b;
+      } else return b ? "0" : "1";
+    }
+    return b ? "1" : "0";
+  }
+}
 ```
 
 ## Count Triplets That Can Form Two Arrays of Equal XOR
@@ -25147,7 +25167,24 @@ https://neetcode.io/problems/find-kth-bit-in-nth-binary-string/question
 https://neetcode.io/problems/count-triplets-that-can-form-two-arrays-of-equal-xor/question
 
 ```js
-
+class Solution {
+  /**
+   * @param {number[]} arr
+   * @return {number}
+   */
+  countTriplets(arr) {
+    const n = arr.length;
+    let a = 0;
+    for (let i1 = 0; i1 < n - 1; i1++) {
+      let b = arr[i1];
+      for (let i2 = i1 + 1; i2 < n; i2++) {
+        b ^= arr[i2];
+        if (b == 0) a += i2 - i1;
+      }
+    }
+    return a;
+  }
+}
 ```
 
 ## Minimum Array End
