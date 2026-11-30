@@ -25192,7 +25192,47 @@ class Solution {
 https://neetcode.io/problems/minimum-array-end/question
 
 ```js
+class Solution {
+  /**
+   * @param {number} n
+   * @param {number} x
+   * @return {number}
+   */
+  minEnd(n, x) {
+    let a = BigInt(x),
+      b = BigInt(n - 1);
+    for (let i = 0; b > 0n; i++) {
+      if ((a & (1n << BigInt(i))) == 0n) {
+        a |= (b & 1n) << BigInt(i);
+        b >>= 1n;
+      }
+    }
+    return Number(a);
+  }
+}
+```
 
+```js
+class Solution {
+  /**
+   * @param {number} n
+   * @param {number} x
+   * @return {number}
+   */
+  minEnd(n, x) {
+    let a = x,
+      b = n - 1,
+      i = 1;
+    while (b > 0) {
+      if (Math.floor(a / i) % 2 == 0) {
+        a += (b % 2) * i;
+        b = Math.floor(b / 2);
+      }
+      i *= 2;
+    }
+    return a;
+  }
+}
 ```
 
 ## Find if Array Can Be Sorted
