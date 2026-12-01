@@ -8267,9 +8267,15 @@ class Solution {
    * @return {boolean}
    */
   isValidSudoku(board) {
-    const row = Array.from({ length: 9 }, () => []);
-    const col = Array.from({ length: 9 }, () => []);
-    const box = Array.from({ length: 9 }, () => []);
+    const row = Array(9)
+      .fill()
+      .map((x) => []);
+    const col = Array(9)
+      .fill()
+      .map((x) => []);
+    const box = Array(9)
+      .fill()
+      .map((x) => []);
 
     for (let r = 0; r < 9; r++) {
       for (let c = 0; c < 9; c++) {
@@ -8296,9 +8302,15 @@ class Solution {
    * @return {boolean}
    */
   isValidSudoku(board) {
-    const row = Array.from({ length: 9 }, () => []);
-    const col = Array.from({ length: 9 }, () => []);
-    const box = Array.from({ length: 9 }, () => []);
+    const row = Array(9)
+      .fill()
+      .map((x) => []);
+    const col = Array(9)
+      .fill()
+      .map((x) => []);
+    const box = Array(9)
+      .fill()
+      .map((x) => []);
 
     for (let r = 0; r < 9; r++) {
       for (let c = 0; c < 9; c++) {
@@ -8325,9 +8337,15 @@ class Solution {
    * @return {boolean}
    */
   isValidSudoku(board) {
-    const row = Array.from({ length: 9 }, () => Array(10).fill(false));
-    const col = Array.from({ length: 9 }, () => Array(10).fill(false));
-    const box = Array.from({ length: 9 }, () => Array(10).fill(false));
+    const row = Array(9)
+      .fill()
+      .map((x) => Array(10).fill(false));
+    const col = Array(9)
+      .fill()
+      .map((x) => Array(10).fill(false));
+    const box = Array(9)
+      .fill()
+      .map((x) => Array(10).fill(false));
 
     for (let r = 0; r < 9; r++) {
       for (let c = 0; c < 9; c++) {
@@ -9135,7 +9153,7 @@ https://leetcode.com/problems/check-if-a-string-contains-all-binary-codes-of-siz
  * @return {boolean}
  */
 const hasAllCodes = (s, k) => {
-  let a = Array(2  k).fill(false);
+  let a = Array(2**k).fill(false);
   for (let i = 0; i <= s.length - k; i++)
     a[parseInt(s.slice(i, i + k), 2)] = true;
   return !a.includes(false);
@@ -25240,7 +25258,39 @@ class Solution {
 https://neetcode.io/problems/find-if-array-can-be-sorted/question
 
 ```js
+class Solution {
+  /**
+   * @param {number[]} nums
+   * @return {boolean}
+   */
+  canSortArray(nums) {
+    const fn = (n) => {
+      let a = 0;
+      while (n) [n, a] = [n & (n - 1), a + 1];
+      return a;
+    };
 
+    let b = -Infinity,
+      cmin = nums[0],
+      cmax = nums[0],
+      d = fn(nums[0]);
+    for (let i = 1; i < nums.length; i++) {
+      const x = nums[i],
+        e = fn(x);
+      if (e == d) {
+        cmin = Math.min(cmin, x);
+        cmax = Math.max(cmax, x);
+      } else {
+        if (cmin < b) return false;
+        b = cmax;
+        cmin = x;
+        cmax = x;
+        d = e;
+      }
+    }
+    return cmin >= b;
+  }
+}
 ```
 
 ## Longest Subarray With Maximum Bitwise AND
