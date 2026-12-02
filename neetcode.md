@@ -25298,7 +25298,23 @@ class Solution {
 https://neetcode.io/problems/longest-subarray-with-maximum-bitwise-and/question
 
 ```js
-
+class Solution {
+  /**
+   * @param {number[]} nums
+   * @return {number}
+   */
+  longestSubarray(nums) {
+    const a = Math.max(...nums);
+    let b0 = 0,
+      b = 0;
+    for (let i of nums) {
+      b++;
+      if (i != a) b = 0;
+      b0 = Math.max(b0, b);
+    }
+    return b0;
+  }
+}
 ```
 
 ## Longest Nice Subarray
