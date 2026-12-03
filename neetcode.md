@@ -25322,7 +25322,23 @@ class Solution {
 https://neetcode.io/problems/longest-nice-subarray/question
 
 ```js
-
+class Solution {
+  /**
+   * @param {number[]} nums
+   * @return {number}
+   */
+  longestNiceSubarray(nums) {
+    let a = 0,
+      b = 0,
+      i1 = 0;
+    for (let i2 = 0; i2 < nums.length; i2++) {
+      while (b & nums[i2]) [b, i1] = [b ^ nums[i1], i1 + 1];
+      a = Math.max(a, i2 - i1 + 1);
+      b ^= nums[i2];
+    }
+    return a;
+  }
+}
 ```
 
 ## Find the Longest Substring Containing Vowels in Even Counts
