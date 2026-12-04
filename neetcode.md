@@ -25346,7 +25346,24 @@ class Solution {
 https://neetcode.io/problems/find-the-longest-substring-containing-vowels-in-even-counts/question
 
 ```js
-
+class Solution {
+    /**
+     * @param {string} s
+     * @return {number}
+     */
+    findTheLongestSubstring(s) {
+        let a=0,b=0;
+        const d=Array(32).fill(-2);
+        d[0]=-1;
+        for(let i=0;i<s.length;i++){
+            const c='aeiou'.indexOf(s[i]);
+            if(c>=0) a^=1<<c;
+            if(d[a]>=-1) b=Math.max(b,i-d[a]);
+            else d[a]=i;
+        }
+        return b;
+    }
+}
 ```
 
 ## Minimize XOR
