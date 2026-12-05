@@ -6382,7 +6382,7 @@ class Solution {
   climbStairs(n) {
     let a = 1,
       b = 1;
-    for (let i = 2; i <= n; i++) [a, b] = [b, b + a];
+    for (let i = 2; i <= n; i++) [a, b] = [b, a + b];
     return b;
   }
 }
@@ -6517,6 +6517,20 @@ https://neetcode.io/problems/counting-bits/question
 
 ```js
 class Solution {
+  /**
+   * @param {number} n
+   * @return {number[]}
+   */
+  countBits(n) {
+    let a = [0, 1];
+    while (a.length <= n) a = [...a, ...a.map((x) => x + 1)];
+    return a.slice(0, n + 1);
+  }
+}
+```
+
+```js
+class Solution {
   /*
    * @param {number} n
    * @return {number[]}
@@ -6526,7 +6540,10 @@ class Solution {
     for (let i = 0; i <= n; i++) {
       let b = i,
         c = 0;
-      while (b) [b, c] = [b & (b - 1), c + 1];
+      while (b) {
+        b &= b - 1;
+        c++;
+      }
       a.push(c);
     }
     return a;
@@ -6614,6 +6631,23 @@ class Solution {
 }
 ```
 
+```js
+class Solution {
+  /**
+   * @param {number} n - a positive integer
+   * @return {number} - a positive integer
+   */
+  reverseBits(n) {
+    let a = 0;
+    for (let i = 0; i < 32; i++) {
+      a = (a << 1) | (n & 1);
+      n >>>= 1;
+    }
+    return a >>> 0;
+  }
+}
+```
+
 ## Missing Number -75 -150
 
 https://neetcode.io/problems/missing-number/question
@@ -6626,7 +6660,7 @@ class Solution {
    */
   missingNumber(nums) {
     for (let i = 0; i <= nums.length; i++) {
-      if (nums.indexOf(i) == -1) return i;
+      if (!nums.includes(i)) return i;
     }
   }
 }
@@ -22666,24 +22700,6 @@ class Solution {
 ## Coin Change -75 -150
 
 https://neetcode.io/problems/coin-change/question
-
-```js
-class Solution {
-  /*
-   * @param {number[]} coins
-   * @param {number} amount
-   * @return {number}
-   */
-  coinChange(coins, amount) {
-    let dp = Array(amount + 1).fill(Infinity);
-    dp[0] = 0;
-    for (let i = 0; i < amount; i++) {
-      for (let ii of coins) dp[i + ii] = Math.min(dp[i + ii], dp[i] + 1);
-    }
-    return dp[amount] == Infinity ? -1 : dp[amount];
-  }
-}
-```
 
 ```js
 class Solution {
