@@ -1479,6 +1479,30 @@ class Solution {
 }
 ```
 
+```js
+class Solution {
+  /**
+   * @param {number[]} nums
+   * @param {number} target
+   * @return {number[]}
+   */
+  twoSum(nums, target) {
+    const n = nums.length;
+    let a = [];
+    for (let i = 0; i < n; i++) a.push([nums[i], i]);
+    a.sort((x1, x2) => x1[0] - x2[0]);
+    let l = 0,
+      r = n - 1;
+    while (l < r) {
+      const b = a[l][0] + a[r][0];
+      if (b == target) return [a[l][1], a[r][1]];
+      else if (b < target) l++;
+      else r--;
+    }
+  }
+}
+```
+
 ## Max Consecutive Ones
 
 https://neetcode.io/problems/max-consecutive-ones/question
@@ -6478,21 +6502,10 @@ class Solution {
    */
   hammingWeight(n) {
     let a = 0;
-    while (n) [n, a] = [n & (n - 1), a + 1];
-    return a;
-  }
-}
-```
-
-```js
-class Solution {
-  /*
-   * @param {number} n - a positive integer
-   * @return {number}
-   */
-  hammingWeight(n) {
-    let a = 0;
-    while (n) [a, n] = [(a + n) & 1, n >> 1];
+    while (n) {
+      n &= n - 1;
+      a++;
+    }
     return a;
   }
 }
@@ -10992,44 +11005,28 @@ https://neetcode.io/problems/three-integer-sum/question
 
 ```js
 class Solution {
-  /*
+  /**
    * @param {number[]} nums
    * @return {number[][]}
    */
   threeSum(nums) {
-    let a = new Set();
-    let ap = [],
-      an = [],
-      z = 0;
-    for (let i of nums) {
-      if (i > 0) ap.push(i);
-      else if (i < 0) an.push(i);
-      else z++;
-    }
-    const sp = new Set(ap);
-    const sn = new Set(an);
-
-    if (z > 2) a.add("0,0,0");
-    if (z > 0) {
-      for (let p of ap) {
-        if (sn.has(-p)) a.add(-p + "," + p + ",0");
+    const n = nums.length;
+    nums.sort((x1, x2) => x1 - x2);
+    let a = [];
+    for (let i = 0; i < n - 2; i++) {
+      if (nums[i] > 0) break;
+      let b = {};
+      for (let ii = i + 1; ii < n; ii++) {
+        const c = -nums[i] - nums[ii];
+        if (c in b) {
+          a.push([nums[i], nums[ii], c]);
+          while (ii + 1 < n && nums[ii + 1] == nums[ii]) ii++;
+        }
+        b[nums[ii]] = true;
       }
+      while (i < n && nums[i + 1] == nums[i]) i++;
     }
-
-    for (let i = 0; i < ap.length - 1; i++) {
-      for (let j = i + 1; j < ap.length; j++) {
-        const n = -ap[i] - ap[j];
-        if (sn.has(n)) a.add([ap[i], ap[j], n].sort().join(","));
-      }
-    }
-    for (let i = 0; i < an.length - 1; i++) {
-      for (let j = i + 1; j < an.length; j++) {
-        const p = -an[i] - an[j];
-        if (sp.has(p)) a.add([an[i], an[j], p].sort().join(","));
-      }
-    }
-
-    return [...a].map((x) => x.split(",").map(Number));
+    return a;
   }
 }
 ```
@@ -25329,7 +25326,29 @@ class Solution {
 https://neetcode.io/problems/minimize-xor/question
 
 ```js
-
+class Solution {
+  /**
+   * @param {number} num1
+   * @param {number} num2
+   * @return {number}
+   */
+  minimizeXor(num1, num2) {
+    const fn = (n) => {
+      let a = 0;
+      while (n) [n, a] = [n & (n - 1), a + 1];
+      return a;
+    };
+    let a = fn(num2),
+      b = 0;
+    for (let i = 30; i >= 0 && a > 0; i--) {
+      if ((num1 >> i) & 1) [a, b] = [a - 1, b | (1 << i)];
+    }
+    for (let i = 0; i <= 30 && a > 0; i++) {
+      if (!((num1 >> i) & 1)) [a, b] = [a - 1, b | (1 << i)];
+    }
+    return b;
+  }
+}
 ```
 
 ---
