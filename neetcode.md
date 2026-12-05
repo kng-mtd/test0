@@ -1264,6 +1264,39 @@ https://neetcode.io/problems/duplicate-integer/question
 
 ```js
 class Solution {
+  /**
+   * @param {number[]} nums
+   * @return {boolean}
+   */
+  hasDuplicate(nums) {
+    let a = {};
+    for (let i of nums) {
+      if (a[i]) return true;
+      a[i] = true;
+    }
+    return false;
+  }
+}
+```
+
+```js
+class Solution {
+  /**
+   * @param {number[]} nums
+   * @return {boolean}
+   */
+  hasDuplicate(nums) {
+    nums.sort();
+    for (let i = 1; i < nums.length; i++) {
+      if (nums[i - 1] == nums[i]) return true;
+    }
+    return false;
+  }
+}
+```
+
+```js
+class Solution {
   /*
    * @param {number[]} nums
    * @return {boolean}
@@ -1431,60 +1464,16 @@ https://neetcode.io/problems/two-integer-sum/question
 
 ```js
 class Solution {
-  /*
+  /**
    * @param {number[]} nums
    * @param {number} target
    * @return {number[]}
    */
   twoSum(nums, target) {
-    const a = target - Math.min(...nums);
-    let b = [];
-    for (let i = 0; i < nums.length; i++)
-      if (nums[i] <= a) b.push([nums[i], i]);
-    for (let i = 0; i < b.length; i++) {
-      for (let j = i + 1; j < b.length; j++)
-        if (b[i][0] + b[j][0] == target) return [b[i][1], b[j][1]];
-    }
-  }
-}
-```
-
-```js
-class Solution {
-  /*
-   * @param {number[]} nums
-   * @param {number} target
-   * @return {number[]}
-   */
-  twoSum(nums, target) {
-    const map = new Map();
-    let a;
+    let a = {};
     for (let i = 0; i < nums.length; i++) {
-      a = target - nums[i];
-      if (map.has(a)) return [map.get(a), i];
-      map.set(nums[i], i);
-    }
-  }
-}
-```
-
-```js
-class Solution {
-  /*
-   * @param {number[]} nums
-   * @param {number} target
-   * @return {number[]}
-   */
-  twoSum(nums, target) {
-    let a = [];
-    for (let i = 0; i < nums.length; i++) a.push([nums[i], i]);
-    a.sort((x1, x2) => x1[0] - x2[0]);
-    let l = 0,
-      r = a.length - 1;
-    while (l < r) {
-      const b = a[l][0] + a[r][0];
-      if (b == target) return [a[l][1], a[r][1]];
-      [l, r] = b < target ? [l + 1, r] : [l, r - 1];
+      if (target - nums[i] in a) return [a[target - nums[i]], i];
+      a[nums[i]] = i;
     }
   }
 }
@@ -3938,8 +3927,8 @@ class Solution {
     let a = 0,
       b = prices[0];
     for (let i = 1; i < prices.length; i++) {
-      a = Math.max(prices[i] - b, a);
-      b = Math.min(prices[i], b);
+      a = Math.max(a, prices[i] - b);
+      b = Math.min(b, prices[i]);
     }
     return a;
   }
@@ -8173,36 +8162,6 @@ class Solution {
     b = 1;
     for (let i = n - 1; i >= 0; i--) [a[i], b] = [a[i] * b, b * nums[i]];
     return a;
-  }
-}
-```
-
-```js
-class Solution {
-  /*
-   * @param {number[]} nums
-   * @return {number[]}
-   */
-  productExceptSelf(nums) {
-    const n = nums.length;
-    let a = 1,
-      b = false,
-      c;
-    for (let i = 0; i < n; i++) {
-      if (nums[i] == 0) {
-        if (b) return Array(n).fill(0);
-        b = true;
-        c = i;
-        continue;
-      }
-      a *= nums[i];
-    }
-    if (b) {
-      let d = Array(n).fill(0);
-      d[c] = a;
-      return d;
-    }
-    return nums.map((x) => a / x);
   }
 }
 ```
@@ -12678,7 +12637,6 @@ class Solution {
   search(nums, target) {
     let l = 0,
       r = nums.length - 1;
-    if (r == 0) return nums[0] == target ? 0 : -1;
     while (l < r) {
       const m = (l + r) >> 1;
       [l, r] = nums[m] > nums[r] ? [m + 1, r] : [l, m];
@@ -19243,18 +19201,17 @@ https://neetcode.io/problems/maximum-subarray/question
 
 ```js
 class Solution {
-  /*
+  /**
    * @param {number[]} nums
    * @return {number}
    */
   maxSubArray(nums) {
-    let a = nums[0],
-      b = a;
-    for (let i = 1; i < nums.length; i++) {
-      let c = a + nums[i];
-      if (nums[i] > c) a = nums[i];
-      else a = c;
-      b = Math.max(a, b);
+    let a = 0,
+      b = -Infinity;
+    for (let i of nums) {
+      a += i;
+      b = Math.max(b, a);
+      a = a < 0 ? 0 : a;
     }
     return b;
   }
@@ -25347,22 +25304,23 @@ https://neetcode.io/problems/find-the-longest-substring-containing-vowels-in-eve
 
 ```js
 class Solution {
-    /**
-     * @param {string} s
-     * @return {number}
-     */
-    findTheLongestSubstring(s) {
-        let a=0,b=0;
-        const d=Array(32).fill(-2);
-        d[0]=-1;
-        for(let i=0;i<s.length;i++){
-            const c='aeiou'.indexOf(s[i]);
-            if(c>=0) a^=1<<c;
-            if(d[a]>=-1) b=Math.max(b,i-d[a]);
-            else d[a]=i;
-        }
-        return b;
+  /**
+   * @param {string} s
+   * @return {number}
+   */
+  findTheLongestSubstring(s) {
+    let a = 0,
+      b = 0;
+    const d = Array(32).fill(-2);
+    d[0] = -1;
+    for (let i = 0; i < s.length; i++) {
+      const c = "aeiou".indexOf(s[i]);
+      if (c >= 0) a ^= 1 << c;
+      if (d[a] >= -1) b = Math.max(b, i - d[a]);
+      else d[a] = i;
     }
+    return b;
+  }
 }
 ```
 
