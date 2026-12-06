@@ -23652,7 +23652,7 @@ https://neetcode.io/problems/longest-common-subsequence/question
 
 ```js
 class Solution {
-  /*
+  /**
    * @param {string} text1
    * @param {string} text2
    * @return {number}
@@ -23660,14 +23660,42 @@ class Solution {
   longestCommonSubsequence(text1, text2) {
     const m = text1.length,
       n = text2.length;
-    const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+    let dp = Array(m + 1)
+      .fill()
+      .map((x) => Array(n + 1).fill(0));
     for (let i = 1; i <= m; i++) {
       for (let j = 1; j <= n; j++) {
         if (text1[i - 1] == text2[j - 1]) dp[i][j] = dp[i - 1][j - 1] + 1;
-        else dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+        else dp[i][j] = Math.max(dp[i][j - 1], dp[i - 1][j]);
       }
     }
     return dp[m][n];
+  }
+}
+```
+
+```js
+class Solution {
+  /**
+   * @param {string} text1
+   * @param {string} text2
+   * @return {number}
+   */
+  longestCommonSubsequence(text1, text2) {
+    let m = text1.length,
+      n = text2.length;
+    if (m < n) [text1, text2, m, n] = [text2, text1, n, m];
+    const dp = Array(n + 1).fill(0);
+    for (let i = 0; i < m; i++) {
+      let a = 0;
+      for (let j = 1; j <= n; j++) {
+        const b = dp[j];
+        if (text1[i] == text2[j - 1]) dp[j] = a + 1;
+        else dp[j] = Math.max(dp[j], dp[j - 1]);
+        a = b;
+      }
+    }
+    return dp[n];
   }
 }
 ```
