@@ -17768,26 +17768,29 @@ class Solution {
 
 ```js
 class Solution {
-  /*
+  /**
    * @param {number[]} nums
    * @param {number} target
    * @returns {number[][]}
    */
   combinationSum(nums, target) {
+    const n = nums.length;
+    nums.sort((x1, x2) => x1 - x2);
     let a = [],
       b = [];
-    const n = nums.length;
+
     const dfs = (i, c) => {
+      if (i >= n || c > target) return;
       if (c == target) {
         a.push([...b]);
         return;
       }
-      if (i >= n || c > target) return;
       b.push(nums[i]);
       dfs(i, c + nums[i]);
       b.pop();
       dfs(i + 1, c);
     };
+
     dfs(0, 0);
     return a;
   }
@@ -22751,7 +22754,7 @@ https://neetcode.io/problems/word-break/question
 
 ```js
 class Solution {
-  /*
+  /**
    * @param {string} s
    * @param {string[]} wordDict
    * @return {boolean}
@@ -22762,11 +22765,13 @@ class Solution {
     dp[0] = true;
     for (let i = 0; i < n; i++) {
       if (!dp[i]) continue;
-      for (let ii of wordDict) {
-        if (ii == s.slice(i, i + ii.length)) dp[i + ii.length] = true;
+      for (let w of wordDict) {
+        const a = w.length;
+        if (s.slice(i, i + a) == w) dp[i + a] = true;
       }
+      if (dp[n]) return true;
     }
-    return dp[n];
+    return false;
   }
 }
 ```
@@ -25408,7 +25413,34 @@ class Solution {
 https://neetcode.io/problems/insert-greatest-common-divisors-in-linked-list/question
 
 ```js
+/**
+ * Definition for singly-linked list.
+ * class ListNode {
+ *     constructor(val = 0, next = null) {
+ *         this.val = val;
+ *         this.next = next;
+ *     }
+ * }
+ */
+class Solution {
+  /**
+   * @param {ListNode} head
+   * @return {ListNode}
+   */
+  insertGreatestCommonDivisors(head) {
+    const gcm = (a, b) => {
+      while (b) [a, b] = [b, a % b];
+      return a;
+    };
 
+    let n = head;
+    while (n.next) {
+      n.next = new ListNode(gcm(n.val, n.next.val), n.next);
+      n = n.next.next;
+    }
+    return head;
+  }
+}
 ```
 
 ## Magic Squares In Grid
