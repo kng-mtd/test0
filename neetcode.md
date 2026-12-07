@@ -25448,7 +25448,37 @@ class Solution {
 https://neetcode.io/problems/magic-squares-in-grid/question
 
 ```js
-
+class Solution {
+  /**
+   * @param {number[][]} grid
+   * @return {number}
+   */
+  numMagicSquaresInside(grid) {
+    const m = grid.length,
+      n = grid[0].length;
+    let a = 0;
+    for (let i = 1; i < m - 1; i++) {
+      for (let j = 1; j < n - 1; j++) {
+        if (grid[i][j] != 5 || grid[i][j + 1] == 5) continue;
+        if (grid[i - 1][j - 1] + 5 + grid[i + 1][j + 1] != 15) continue;
+        if (grid[i + 1][j - 1] + 5 + grid[i - 1][j + 1] != 15) continue;
+        let b = true;
+        for (let k = -1; k < 2; k++) {
+          if (grid[i + k][j - 1] + grid[i + k][j] + grid[i + k][j + 1] != 15) {
+            b = false;
+            break;
+          }
+          if (grid[i - 1][j + k] + grid[i][j + k] + grid[i + 1][j + k] != 15) {
+            b = false;
+            break;
+          }
+        }
+        if (b) a++;
+      }
+    }
+    return a;
+  }
+}
 ```
 
 ## Rotate Image -75 -150
