@@ -25486,7 +25486,35 @@ class Solution {
 https://neetcode.io/problems/rotate-matrix/question
 
 ```js
-
+class Solution {
+  /**
+   * @param {number[][]} matrix
+   * @return {void}
+   */
+  rotate(matrix) {
+    const n = matrix.length;
+    let i1 = 0,
+      i2 = n - 1,
+      j1 = 0,
+      j2 = n - 1;
+    while (i1 < n >> 1) {
+      for (let k = 0; k < i2 - i1; k++) {
+        [
+          matrix[i1 + k][j2],
+          matrix[i2][j2 - k],
+          matrix[i2 - k][j1],
+          matrix[i1][j1 + k],
+        ] = [
+          matrix[i1][j1 + k],
+          matrix[i1 + k][j2],
+          matrix[i2][j2 - k],
+          matrix[i2 - k][j1],
+        ];
+      }
+      (i1++, i2--, j1++, j2--);
+    }
+  }
+}
 ```
 
 ## Spiral Matrix -75 -150
