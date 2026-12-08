@@ -6365,21 +6365,6 @@ class Solution {
    * @return {number}
    */
   climbStairs(n) {
-    let dp = Array(n + 1).fill(0);
-    ((dp[0] = 1), (dp[1] = 1));
-    for (let i = 2; i <= n; i++) dp[i] = dp[i - 1] + dp[i - 2];
-    return dp[n];
-  }
-}
-```
-
-```js
-class Solution {
-  /*
-   * @param {number} n
-   * @return {number}
-   */
-  climbStairs(n) {
     let a = 1,
       b = 1;
     for (let i = 2; i <= n; i++) [a, b] = [b, a + b];
@@ -22534,26 +22519,6 @@ class Solution {
    * @return {number}
    */
   rob(nums) {
-    const n = nums.length;
-    if (n == 1) return nums[0];
-    let dp = [];
-    dp[0] = nums[0];
-    dp[1] = Math.max(nums[0], nums[1]);
-    for (let i = 2; i < n; i++) {
-      dp[i] = Math.max(dp[i - 1], dp[i - 2] + nums[i]);
-    }
-    return dp[n - 1];
-  }
-}
-```
-
-```js
-class Solution {
-  /*
-   * @param {number[]} nums
-   * @return {number}
-   */
-  rob(nums) {
     let a = 0,
       b = 0;
     for (let i of nums) [a, b] = [b, Math.max(b, a + i)];
@@ -22568,18 +22533,19 @@ https://neetcode.io/problems/house-robber-ii/question
 
 ```js
 class Solution {
-  /*
+  /**
    * @param {number[]} nums
    * @return {number}
    */
   rob(nums) {
-    if (nums.length == 1) return nums[0];
+    const n = nums.length;
+    if (n == 1) return nums[0];
     let a = 0,
       b1 = 0,
       b2 = 0;
-    for (let i of nums.slice(0, -1)) [a, b1] = [b1, Math.max(b1, a + i)];
+    for (let i = 0; i < n - 1; i++) [a, b1] = [b1, Math.max(b1, a + nums[i])];
     a = 0;
-    for (let i of nums.slice(1)) [a, b2] = [b2, Math.max(b2, a + i)];
+    for (let i = 1; i < n; i++) [a, b2] = [b2, Math.max(b2, a + nums[i])];
     return Math.max(b1, b2);
   }
 }
@@ -22658,44 +22624,24 @@ https://neetcode.io/problems/decode-ways/question
 
 ```js
 class Solution {
-  /*
-   * @param {string} s
-   * @return {number}
-   */
-  numDecodings(s) {
-    if (s[0] == "0") return 0;
-    let a = 1,
-      b = 1;
-    for (let i = 1; i < s.length; i++) {
-      let c = 0;
-      if (s[i] != "0") c = b;
-      const d = +(s[i - 1] + s[i]);
-      if (d >= 10 && d <= 26) c += a;
-      if (c == 0) return 0;
-      [a, b] = [b, c];
-    }
-    return b;
-  }
-}
-```
-
-```js
-class Solution {
-  /*
+  /**
    * @param {string} s
    * @return {number}
    */
   numDecodings(s) {
     if (s[0] == "0") return 0;
     const n = s.length;
-    let dp = [1, 1];
+    let a = 1,
+      b = 1;
     for (let i = 1; i < n; i++) {
-      let a = +(s[i - 1] + s[i]);
-      dp[i + 1] = 0;
-      if (s[i] != "0") dp[i + 1] += dp[i];
-      if (a >= 10 && a <= 26) dp[i + 1] += dp[i - 1];
+      let c = 0,
+        d = +(s[i - 1] + s[i]);
+      if (s[i] != "0") c = b;
+      if (d >= 10 && d <= 26) c += a;
+      // if(!c) return 0
+      [a, b] = [b, c];
     }
-    return dp[n];
+    return b;
   }
 }
 ```
@@ -23507,21 +23453,19 @@ https://neetcode.io/problems/count-paths/question
 
 ```js
 class Solution {
-  /*
+  /**
    * @param {number} m
    * @param {number} n
    * @return {number}
    */
   uniquePaths(m, n) {
-    let dp = Array(m)
-      .fill()
-      .map((x) => Array(n).fill(0));
-    for (let i = 0; i < m; i++) dp[i][0] = 1;
-    for (let j = 0; j < n; j++) dp[0][j] = 1;
+    let dp0 = Array(n).fill(1);
     for (let i = 1; i < m; i++) {
-      for (let j = 1; j < n; j++) dp[i][j] = dp[i - 1][j] + dp[i][j - 1];
+      let dp1 = [1];
+      for (let j = 1; j < n; j++) dp1[j] = dp0[j] + dp1[j - 1];
+      dp0 = dp1;
     }
-    return dp[m - 1][n - 1];
+    return dp0[n - 1];
   }
 }
 ```
