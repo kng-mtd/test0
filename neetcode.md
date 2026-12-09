@@ -20827,6 +20827,27 @@ class Solution {
 }
 ```
 
+```js
+class Solution {
+  /**
+   * @param {Node} node
+   * @return {Node}
+   */
+  cloneGraph(node) {
+    if (!node) return null;
+    const a = new Map();
+    const dfs = (n) => {
+      if (a.has(n)) return a.get(n);
+      let b = new Node(n.val);
+      a.set(n, b);
+      for (let i of n.neighbors) b.neighbors.push(dfs(i));
+      return b;
+    };
+    return dfs(node);
+  }
+}
+```
+
 ## Islands and Treasure -150
 
 https://neetcode.io/problems/islands-and-treasure/question
