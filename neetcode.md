@@ -21077,6 +21077,84 @@ class Solution {
 }
 ```
 
+```js
+class Solution {
+  /**
+   * @param {number[][]} heights
+   * @return {number[][]}
+   */
+  pacificAtlantic(heights) {
+    const m = heights.length,
+      n = heights[0].length;
+    let a1 = Array(m)
+        .fill()
+        .map((x) => Array(n).fill(false)),
+      a2 = Array(m)
+        .fill()
+        .map((x) => Array(n).fill(false));
+    const b = [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ];
+
+    let q = [];
+    for (let i = 0; i < m; i++) {
+      a1[i][0] = true;
+      q.push([i, 0]);
+    }
+    for (let j = 0; j < n; j++) {
+      a1[0][j] = true;
+      q.push([0, j]);
+    }
+    while (q.length) {
+      let q1 = [];
+      while (q.length) {
+        const [y0, x0] = q.pop();
+        for (let [dy, dx] of b) {
+          const [y1, x1] = [y0 + dy, x0 + dx];
+          if (y1 < 0 || y1 >= m || x1 < 0 || x1 >= n) continue;
+          if (a1[y1][x1] || heights[y1][x1] < heights[y0][x0]) continue;
+          a1[y1][x1] = true;
+          q1.push([y1, x1]);
+        }
+      }
+      q = q1;
+    }
+
+    for (let i = 0; i < m; i++) {
+      a2[i][n - 1] = true;
+      q.push([i, n - 1]);
+    }
+    for (let j = 0; j < n; j++) {
+      a2[m - 1][j] = true;
+      q.push([m - 1, j]);
+    }
+    while (q.length) {
+      let q1 = [];
+      while (q.length) {
+        const [y0, x0] = q.pop();
+        for (let [dy, dx] of b) {
+          const [y1, x1] = [y0 + dy, x0 + dx];
+          if (y1 < 0 || y1 >= m || x1 < 0 || x1 >= n) continue;
+          if (a2[y1][x1] || heights[y1][x1] < heights[y0][x0]) continue;
+          a2[y1][x1] = true;
+          q1.push([y1, x1]);
+        }
+      }
+      q = q1;
+    }
+
+    let c = [];
+    for (let i = 0; i < m; i++) {
+      for (let j = 0; j < n; j++) if (a1[i][j] && a2[i][j]) c.push([i, j]);
+    }
+    return c;
+  }
+}
+```
+
 ## Surrounded Regions -150
 
 https://neetcode.io/problems/surrounded-regions/question
@@ -21270,29 +21348,64 @@ https://neetcode.io/problems/course-schedule/question
 
 ```js
 class Solution {
-  /*
+  /**
    * @param {number} numCourses
    * @param {number[][]} prerequisites
    * @return {boolean}
    */
   canFinish(numCourses, prerequisites) {
-    let a = Array(numCourses)
+    const n = numCourses;
+    let a = Array(n)
       .fill()
-      .map(() => []);
+      .map((x) => []);
     for (let [i1, i2] of prerequisites) a[i1].push(i2);
-    let vst = Array(numCourses).fill(0);
+    let b = Array(n).fill(0);
+
     const dfs = (i) => {
-      if (vst[i] == 1) return false;
-      if (vst[i] == 2) return true;
-      vst[i] = 1;
+      if (b[i] == 1) return false;
+      if (b[i] == 2) return true;
+      b[i] = 1;
       for (let ii of a[i]) if (!dfs(ii)) return false;
-      vst[i] = 2;
+      b[i] = 2;
       return true;
     };
-    for (let i = 0; i < numCourses; i++) {
-      if (!dfs(i)) return false;
-    }
+
+    for (let i = 0; i < n; i++) if (!b[i] && !dfs(i)) return false;
     return true;
+  }
+}
+```
+
+```js
+class Solution {
+  /**
+   * @param {number} numCourses
+   * @param {number[][]} prerequisites
+   * @return {boolean}
+   */
+  canFinish(numCourses, prerequisites) {
+    const n = numCourses;
+    let a = Array(n)
+      .fill()
+      .map((x) => []);
+    let b = Array(n).fill(0);
+    for (let [i1, i2] of prerequisites) {
+      a[i2].push(i1);
+      b[i1]++;
+    }
+    let q = [];
+    for (let i = 0; i < n; i++) if (b[i] == 0) q.push(i);
+    let c = 0,
+      d = 0;
+    while (d < q.length) {
+      const e = q[d++];
+      c++;
+      for (let i of a[e]) {
+        b[i]--;
+        if (b[i] == 0) q.push(i);
+      }
+    }
+    return c == n;
   }
 }
 ```
@@ -25651,7 +25764,33 @@ class Solution {
 https://neetcode.io/problems/spiral-matrix-ii/question
 
 ```js
-
+class Solution {
+  /**
+   * @param {number} n
+   * @return {number[][]}
+   */
+  generateMatrix(n) {
+    let i1 = 0,
+      i2 = n - 1,
+      j1 = 0,
+      j2 = n - 1;
+    let a = Array(n)
+        .fill()
+        .map((x) => Array(n)),
+      b = 0;
+    while (b < n ** 2) {
+      for (let j = j1; j <= j2; j++) a[i1][j] = ++b;
+      i1++;
+      for (let i = i1; i <= i2; i++) a[i][j2] = ++b;
+      j2--;
+      for (let j = j2; j >= j1; j--) a[i2][j] = ++b;
+      i2--;
+      for (let i = i2; i >= i1; i--) a[i][j1] = ++b;
+      j1++;
+    }
+    return a;
+  }
+}
 ```
 
 ## Spiral Matrix III
@@ -25659,7 +25798,36 @@ https://neetcode.io/problems/spiral-matrix-ii/question
 https://neetcode.io/problems/spiral-matrix-iii/question
 
 ```js
-
+class Solution {
+  spiralMatrixIII(rows, cols, rStart, cStart) {
+    let a = [[rStart, cStart]],
+      i = rStart,
+      j = cStart,
+      b = 1;
+    const d = [
+      [0, 1],
+      [1, 0],
+      [0, -1],
+      [-1, 0],
+    ];
+    while (a.length < rows * cols) {
+      for (let k = 0; k < 2; k++) {
+        for (let kk = 0; kk < b; kk++) {
+          i += d[k * 2][0];
+          j += d[k * 2][1];
+          if (i >= 0 && i < rows && j >= 0 && j < cols) a.push([i, j]);
+        }
+        for (let kk = 0; kk < b; kk++) {
+          i += d[k * 2 + 1][0];
+          j += d[k * 2 + 1][1];
+          if (i >= 0 && i < rows && j >= 0 && j < cols) a.push([i, j]);
+        }
+        b++;
+      }
+    }
+    return a;
+  }
+}
 ```
 
 ## Spiral Matrix IV
