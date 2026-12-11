@@ -1520,6 +1520,35 @@ class Solution {
 }
 ```
 
+## Subarrays Distinct Element Sum of Squares I
+
+https://neetcode.io/problems/subarrays-distinct-element-sum-of-squares-i/question
+
+```js
+class Solution {
+  /**
+   * @param {number[]} nums
+   * @return {number}
+   */
+  sumCounts(nums) {
+    const n = nums.length;
+    let a = 0;
+    for (let i1 = 0; i1 < n; i1++) {
+      let b = Array(n).fill(false),
+        c = 0;
+      for (let i2 = i1; i2 < n; i2++) {
+        if (!b[nums[i2]]) {
+          c++;
+          b[nums[i2]] = true;
+        }
+        a += c ** 2;
+      }
+    }
+    return a;
+  }
+}
+```
+
 ## Score of a String
 
 https://neetcode.io/problems/score-of-a-string/question
@@ -10759,6 +10788,31 @@ const reverseParentheses = (s) => {
 };
 ```
 
+## Score of Parentheses
+
+https://neetcode.io/problems/score-of-parentheses/question
+
+```js
+class Solution {
+  /**
+   * @param {string} s
+   * @return {number}
+   */
+  scoreOfParentheses(s) {
+    let a = 0,
+      b = 0;
+    for (let i = 0; i < s.length; i++) {
+      if (s[i] == "(") b++;
+      else {
+        b--;
+        if (s[i - 1] == "(") a += 2 ** b;
+      }
+    }
+    return a;
+  }
+}
+```
+
 ```js
 /
  * @param {string} s
@@ -11550,6 +11604,36 @@ const areSentencesSimilar = (sentence1, sentence2) => {
   while (s1.at(-b) == s2.at(-b)) b++;
   return a + b - 1 >= s2.length;
 };
+```
+
+## Move Pieces to Obtain a String
+
+https://neetcode.io/problems/move-pieces-to-obtain-a-string/question
+
+```js
+class Solution {
+  /**
+   * @param {string} start
+   * @param {string} target
+   * @return {boolean}
+   */
+  canChange(start, target) {
+    const n = start.length;
+    let i1 = 0,
+      i2 = 0;
+    while (i1 < n || i2 < n) {
+      while (i1 < n && start[i1] == "_") i1++;
+      while (i2 < n && target[i2] == "_") i2++;
+      if (i1 == n || i2 == n) return i1 == n && i2 == n;
+      if (start[i1] != target[i2]) return false;
+      if (start[i1] == "L" && i1 < i2) return false;
+      if (start[i1] == "R" && i1 > i2) return false;
+      i1++;
+      i2++;
+    }
+    return true;
+  }
+}
 ```
 
 ---
