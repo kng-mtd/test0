@@ -8548,42 +8548,39 @@ https://neetcode.io/problems/longest-consecutive-sequence/question
 
 ```js
 class Solution {
-  /*
+  /**
    * @param {number[]} nums
    * @return {number}
    */
   longestConsecutive(nums) {
-    let a = [...new Set(nums)].sort((x1, x2) => x1 - x2);
-    console.log(a);
-    let b = 0,
-      l = 0;
-    for (let r = 1; r < a.length; r++) {
-      if (a[r] - a[r - 1] == 1) continue;
-      b = r - l > b ? r - l : b;
-      l = r;
+    if (nums.length == 0) return 0;
+    let a = 1,
+      b;
+    for (let i of nums) {
+      b = 1;
+      while (nums.includes(++i)) b++;
+      a = Math.max(b, a);
     }
-    b = Math.max(b, a.length - l);
-    return b;
+    return a;
   }
 }
 ```
 
 ```js
 class Solution {
-  /*
+  /**
    * @param {number[]} nums
    * @return {number}
    */
   longestConsecutive(nums) {
-    const a = new Set(nums);
-    let b = 0;
+    let a = new Set(nums),
+      b = 0;
     for (let i of a) {
-      if (!a.has(i - 1)) {
-        let c = i,
-          d = 1;
-        while (a.has(c + 1)) [c, d] = [c + 1, d + 1];
-        b = d > b ? d : b;
-      }
+      if (a.has(i - 1)) continue;
+      let c = i,
+        d = 1;
+      while (a.has(++c)) d++;
+      b = Math.max(b, d);
     }
     return b;
   }
@@ -20754,7 +20751,9 @@ class Solution {
     };
     for (let i = 0; i < m; i++) {
       for (let j = 0; j < n; j++) {
-        if (grid[i][j] == "1") (a++, dfs(i, j));
+        if (grid[i][j] == "0") continue;
+        a++;
+        dfs(i, j);
       }
     }
     return a;
@@ -21552,7 +21551,8 @@ class Solution {
     let vst = Array(n).fill(false),
       b = 0;
     const dfs = (i) => {
-      ((vst[i] = true), b++);
+      vst[i] = true;
+      b++;
       for (let ii of a[i]) if (!vst[ii]) dfs(ii);
       return false;
     };
@@ -25919,7 +25919,41 @@ class Solution {
 https://neetcode.io/problems/spiral-matrix-iv/question
 
 ```js
-
+class Solution {
+  spiralMatrix(m, n, head) {
+    let i1 = 0,
+      i2 = m - 1,
+      j1 = 0,
+      j2 = n - 1;
+    let a = Array(m)
+      .fill()
+      .map((x) => Array(n).fill(-1));
+    let b = head;
+    while (b) {
+      for (let j = j1; j <= j2; j++) {
+        [a[i1][j], b] = [b.val, b.next];
+        if (!b) return a;
+      }
+      i1++;
+      for (let i = i1; i <= i2; i++) {
+        [a[i][j2], b] = [b.val, b.next];
+        if (!b) return a;
+      }
+      j2--;
+      for (let j = j2; j >= j1; j--) {
+        [a[i2][j], b] = [b.val, b.next];
+        if (!b) return a;
+      }
+      i2--;
+      for (let i = i2; i >= i1; i--) {
+        [a[i][j1], b] = [b.val, b.next];
+        if (!b) return a;
+      }
+      j1++;
+    }
+    return a;
+  }
+}
 ```
 
 ## Set Matrix Zeroes -75 -150
