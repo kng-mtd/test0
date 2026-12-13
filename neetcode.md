@@ -4423,7 +4423,7 @@ class Solution {
 https://neetcode.io/problems/reverse-a-linked-list/question
 
 ```js
-/*
+/**
  * Definition for singly-linked list.
  * class ListNode {
  *     constructor(val = 0, next = null) {
@@ -4434,7 +4434,7 @@ https://neetcode.io/problems/reverse-a-linked-list/question
  */
 
 class Solution {
-  /*
+  /**
    * @param {ListNode} head
    * @return {ListNode}
    */
@@ -18904,16 +18904,38 @@ https://neetcode.io/problems/merge-intervals/question
 
 ```js
 class Solution {
-  /*
+  /**
+   * @param {number[][]} intervals
+   * @return {number[][]}
+   */
+  merge(intervals) {
+    intervals.sort((x1, x2) => x1[0] - x2[0]);
+    let a = [],
+      [b0, b1] = intervals[0];
+    for (let [i0, i1] of intervals.slice(1)) {
+      if (i0 > b1) {
+        a.push([b0, b1]);
+        [b0, b1] = [i0, i1];
+      } else b1 = Math.max(b1, i1);
+    }
+    a.push([b0, b1]);
+    return a;
+  }
+}
+```
+
+```js
+class Solution {
+  /**
    * @param {number[][]} intervals
    * @return {number[][]}
    */
   merge(intervals) {
     intervals.sort((x1, x2) => x1[0] - x2[0]);
     let a = [intervals[0]];
-    for (let [l, r] of intervals.slice(1)) {
-      if (a.at(-1)[1] < l) a.push([l, r]);
-      else a.at(-1)[1] = Math.max(a.at(-1)[1], r);
+    for (let [i1, i2] of intervals.slice(1)) {
+      if (a.at(-1)[1] < i1) a.push([i1, i2]);
+      else a.at(-1)[1] = Math.max(a.at(-1)[1], i2);
     }
     return a;
   }
@@ -18926,7 +18948,7 @@ https://neetcode.io/problems/non-overlapping-intervals/question
 
 ```js
 class Solution {
-  /*
+  /**
    * @param {number[][]} intervals
    * @return {number}
    */
@@ -18934,11 +18956,11 @@ class Solution {
     intervals.sort((x1, x2) => x1[0] - x2[0]);
     let a = 0,
       b = intervals[0][1];
-    for (let [l, r] of intervals.slice(1)) {
-      if (l >= b) b = r;
+    for (let [i0, i1] of intervals.slice(1)) {
+      if (i0 >= b) b = i1;
       else {
         a++;
-        b = Math.min(r, b);
+        b = Math.min(b, i1);
       }
     }
     return a;
@@ -18980,7 +19002,7 @@ class Solution {
 https://neetcode.io/problems/meeting-schedule-ii/question
 
 ```js
-/*
+/**
  * Definition of Interval:
  * class Interval {
  *   constructor(start, end) {
@@ -18991,54 +19013,25 @@ https://neetcode.io/problems/meeting-schedule-ii/question
  */
 
 class Solution {
-  /
+  /**
    * @param {Interval[]} intervals
    * @returns {number}
    */
   minMeetingRooms(intervals) {
-    let a = Array(1e5 + 1).fill(0);
-    for (let x of intervals) {
-      a[x.start]++;
-      a[x.end]--;
-    }
-    for (let i = 1; i < a.length; i++) a[i] += a[i - 1];
-    return Math.max(...a);
-  }
-}
-```
-
-```js
-/*
- * Definition of Interval:
- * class Interval {
- *   constructor(start, end) {
- *     this.start = start;
- *     this.end = end;
- *   }
- * }
- */
-
-class Solution {
-  /*
-   * @param {Interval[]} intervals
-   * @returns {number}
-   */
-  minMeetingRooms(intervals) {
-    let l = [],
-      r = [];
-    for (let x of intervals) {
-      l.push(x.start);
-      r.push(x.end);
-    }
-    l.sort((x1, x2) => x1 - x2);
-    r.sort((x1, x2) => x1 - x2);
+    let l = intervals.map((x) => x.start).sort((x1, x2) => x1 - x2),
+      r = intervals.map((x) => x.end).sort((x1, x2) => x1 - x2);
     let a = 0,
       b = 0,
       i1 = 0,
       i2 = 0;
     while (i1 < l.length) {
-      if (l[i1] < r[i2]) (i1++, b++);
-      else (i2++, b--);
+      if (l[i1] < r[i2]) {
+        i1++;
+        b++;
+      } else {
+        i2++;
+        b--;
+      }
       a = Math.max(b, a);
     }
     return a;
