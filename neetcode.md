@@ -589,16 +589,15 @@ const unionFind = (n, e) => {
     .fill()
     .map((_, i) => i);
   let b = Array(n).fill(1);
-  const find = (i) => {
-    while (a[i] != i) {
-      a[i] = a[a[i]];
-      i = a[i];
-    }
-    return i;
-  };
-
   for (let [i1, i2] of e) {
-    ((i1 = find(i1)), (i2 = find(i2)));
+    while (a[i1] != i1) {
+      //a[i1] = a[a[i1]]; //path compression
+      i1 = a[i1];
+    }
+    while (a[i2] != i2) {
+      //a[i2] = a[a[i2]]; //path compresssion
+      i2 = a[i2];
+    }
     if (i1 == i2) continue;
     if (b[i1] < b[i2]) [i1, i2] = [i2, i1];
     a[i2] = i1;
@@ -18858,30 +18857,6 @@ class Solution {
    * @return {number[][]}
    */
   insert(intervals, newInterval) {
-    let a = [],
-      i = 0,
-      n = intervals.length;
-    while (i < n && intervals[i][1] < newInterval[0]) a.push(intervals[i++]);
-    while (i < n && intervals[i][0] <= newInterval[1]) {
-      newInterval[0] = Math.min(newInterval[0], intervals[i][0]);
-      newInterval[1] = Math.max(newInterval[1], intervals[i][1]);
-      i++;
-    }
-    a.push(newInterval);
-    while (i < n) a.push(intervals[i++]);
-    return a;
-  }
-}
-```
-
-```js
-class Solution {
-  /*
-   * @param {number[][]} intervals
-   * @param {number[]} newInterval
-   * @return {number[][]}
-   */
-  insert(intervals, newInterval) {
     intervals.push(newInterval);
     intervals.sort((x1, x2) => x1[0] - x2[0]);
     let a = [intervals[0]];
@@ -18890,6 +18865,35 @@ class Solution {
       else a.at(-1)[1] = Math.max(a.at(-1)[1], r);
     }
     return a;
+  }
+}
+```
+
+```js
+class Solution {
+  /**
+   * @param {number[][]} intervals
+   * @param {number[]} newInterval
+   * @return {number[][]}
+   */
+  insert(intervals, newInterval) {
+    const n = intervals.length;
+    let [a0, a1] = newInterval,
+      b = [],
+      i = 0;
+    while (i < n && a0 > intervals[i][1]) {
+      b.push(intervals[i]);
+      i++;
+    }
+    if (i < n && intervals[i][0] <= a1) {
+      a0 = Math.min(a0, intervals[i][0]);
+      while (i < n && intervals[i][0] <= a1) {
+        a1 = Math.max(a1, intervals[i][1]);
+        i++;
+      }
+    }
+    b.push([a0, a1], ...intervals.slice(i));
+    return b;
   }
 }
 ```
@@ -21548,16 +21552,18 @@ class Solution {
       a[i1].push(i2);
       a[i2].push(i1);
     }
-    let vst = Array(n).fill(false),
-      b = 0;
+    let b = Array(n).fill(false),
+      c = 0;
+
     const dfs = (i) => {
-      vst[i] = true;
-      b++;
-      for (let ii of a[i]) if (!vst[ii]) dfs(ii);
+      b[i] = true;
+      c++;
+      for (let ii of a[i]) if (!b[ii]) dfs(ii);
       return false;
     };
+
     dfs(0);
-    return b == n;
+    return c == n;
   }
 }
 ```
@@ -21565,9 +21571,32 @@ class Solution {
 ```js
 class Solution {
   /*
-   * @param {number} n
-   * @param {number[][]} edges
-   * @returns {boolean}
+- @param {number} n
+- @param {number[][]} edges
+- @returns {boolean}
+   */
+  validTree(n, edges) {
+    if (edges.length != n - 1) return false;
+    let a = Array(n)
+      .fill()
+      .map((_, i) => i);
+    for (let [i1, i2] of edges) {
+      while (a[i1] != i1) i1 = a[i1];
+      while (a[i2] != i2) i2 = a[i2];
+      if (a[i1] == a[i2]) return false;
+      a[i2] = i1;
+    }
+    return true;
+  }
+}
+```
+
+```js
+class Solution {
+  /*
+- @param {number} n
+- @param {number[][]} edges
+- @returns {boolean}
    */
   validTree(n, edges) {
     if (edges.length != n - 1) return false;
@@ -21575,8 +21604,11 @@ class Solution {
       .fill()
       .map((_, i) => i);
     const find = (i) => {
-      if (a[i] == i) return i;
-      return (a[i] = find(a[i]));
+      while (a[i] != i) {
+        a[i] = a[a[i]];
+        i = a[i];
+      }
+      return i;
     };
     for (let [i1, i2] of edges) {
       let b1 = find(i1),
@@ -21770,7 +21802,7 @@ https://neetcode.io/problems/count-connected-components/question
 
 ```js
 class Solution {
-  /*
+  /**
    * @param {number} n
    * @param {number[][]} edges
    * @returns {number}
@@ -21779,29 +21811,29 @@ class Solution {
     let a = Array(n)
         .fill()
         .map((x) => []),
-      vst = Array(n).fill(false),
-      b = 0;
+      b = Array(n).fill(false),
+      c = 0;
     for (let [i1, i2] of edges) {
       a[i1].push(i2);
       a[i2].push(i1);
     }
     const dfs = (i) => {
-      vst[i] = true;
-      for (let ii of a[i]) if (!vst[ii]) dfs(ii);
+      b[i] = true;
+      for (let ii of a[i]) if (!b[ii]) dfs(ii);
     };
     for (let i = 0; i < n; i++) {
-      if (vst[i]) continue;
-      b++;
+      if (b[i]) continue;
+      c++;
       dfs(i);
     }
-    return b;
+    return c;
   }
 }
 ```
 
 ```js
 class Solution {
-  /*
+  /**
    * @param {number} n
    * @param {number[][]} edges
    * @returns {number}
@@ -21810,16 +21842,43 @@ class Solution {
     let a = Array(n)
       .fill()
       .map((_, i) => i);
-    const find = (i) => {
-      if (a[i] == i) return i;
-      return (a[i] = find(a[i]));
-    };
     for (let [i1, i2] of edges) {
-      let b1 = find(i1),
-        b2 = find(i2);
-      if (b1 == b2) continue;
-      a[b1] = b2;
-      n--;
+      while (a[i1] != i1) i1 = a[i1];
+      while (a[i2] != i2) i2 = a[i2];
+      if (i1 != i2) {
+        a[i2] = i1;
+        n--;
+      }
+    }
+    return n;
+  }
+}
+```
+
+```js
+class Solution {
+  /**
+   * @param {number} n
+   * @param {number[][]} edges
+   * @returns {number}
+   */
+  countComponents(n, edges) {
+    let a = Array(n)
+      .fill()
+      .map((_, i) => i);
+    for (let [i1, i2] of edges) {
+      while (a[i1] != i1) {
+        a[i1] = a[a[i1]];
+        i1 = a[i1];
+      }
+      while (a[i2] != i2) {
+        a[i2] = a[a[i2]];
+        i2 = a[i2];
+      }
+      if (i1 != i2) {
+        a[i2] = i1;
+        n--;
+      }
     }
     return n;
   }
@@ -25961,7 +26020,68 @@ class Solution {
 https://neetcode.io/problems/set-zeroes-in-matrix/question
 
 ```js
+class Solution {
+  /**
+   * @param {number[][]} matrix
+   * @return {void}
+   */
+  setZeroes(matrix) {
+    const m = matrix.length,
+      n = matrix[0].length;
+    for (let i = 0; i < m; i++) {
+      for (let j = 0; j < n; j++) {
+        if (matrix[i][j] != 0) continue;
+        for (let ii = 0; ii < m; ii++) {
+          if (matrix[ii][j] != 0) matrix[ii][j] = null;
+        }
+        for (let jj = 0; jj < n; jj++) {
+          if (matrix[i][jj] != 0) matrix[i][jj] = null;
+        }
+      }
+    }
+    for (let i = 0; i < m; i++) {
+      for (let j = 0; j < n; j++) {
+        if (!matrix[i][j]) matrix[i][j] = 0;
+      }
+    }
+  }
+}
+```
 
+```js
+class Solution {
+  /**
+   * @param {number[][]} matrix
+   * @return {void}
+   */
+  setZeroes(matrix) {
+    const m = matrix.length,
+      n = matrix[0].length;
+    let a = false,
+      b = false;
+    for (let i = 0; i < m; i++) {
+      if (matrix[i][0] == 0) a = true;
+    }
+    for (let j = 0; j < n; j++) {
+      if (matrix[0][j] == 0) b = true;
+    }
+    for (let i = 1; i < m; i++) {
+      for (let j = 1; j < n; j++) {
+        if (matrix[i][j] == 0) {
+          matrix[i][0] = 0;
+          matrix[0][j] = 0;
+        }
+      }
+    }
+    for (let i = 1; i < m; i++) {
+      for (let j = 1; j < n; j++) {
+        if (matrix[i][0] == 0 || matrix[0][j] == 0) matrix[i][j] = 0;
+      }
+    }
+    if (a) for (let i = 0; i < m; i++) matrix[i][0] = 0;
+    if (b) for (let j = 0; j < n; j++) matrix[0][j] = 0;
+  }
+}
 ```
 
 ## Integer to Roman
