@@ -4451,7 +4451,7 @@ class Solution {
 https://neetcode.io/problems/merge-two-sorted-linked-lists/question
 
 ```js
-/*
+/**
  * Definition for singly-linked list.
  * class ListNode {
  *     constructor(val = 0, next = null) {
@@ -4462,14 +4462,14 @@ https://neetcode.io/problems/merge-two-sorted-linked-lists/question
  */
 
 class Solution {
-  /*
+  /**
    * @param {ListNode} list1
    * @param {ListNode} list2
    * @return {ListNode}
    */
   mergeTwoLists(list1, list2) {
-    let a = new ListNode(),
-      n = a;
+    let n0 = new ListNode(),
+      n = n0;
     while (list1 && list2) {
       [n.next, list1, list2] =
         list1.val < list2.val
@@ -4478,7 +4478,7 @@ class Solution {
       n = n.next;
     }
     n.next = list1 || list2;
-    return a.next;
+    return n0.next;
   }
 }
 ```
@@ -13422,7 +13422,8 @@ class Solution {
     while (a2) {
       const b1 = a1.next,
         b2 = a2.next;
-      [a1.next, a2.next, a1, a2] = [a2, b1, b1, b2];
+      [a1.next, a2.next] = [a2, b1];
+      [a1, a2] = [b1, b2];
     }
   }
 }
@@ -13485,23 +13486,19 @@ class Solution {
    * @return {ListNode}
    */
   removeNthFromEnd(head, n) {
-    let a = null;
-    while (head) [head.next, a, head] = [a, head, head.next];
-    if (n == 1) a = a.next;
-    else {
-      let b = a;
-      for (let i = 1; i < n - 1; i++) b = b.next;
-      b.next = b.next.next;
-    }
-    let c = null;
-    while (a) [a.next, c, a] = [c, a, a.next];
-    return c;
+    let n0 = new ListNode(0, head);
+    let n1 = n0,
+      n2 = n0;
+    for (let i = 0; i <= n; i++) n2 = n2.next;
+    while (n2) [n1, n2] = [n1.next, n2.next];
+    n1.next = n1.next.next;
+    return n0.next;
   }
 }
 ```
 
 ```js
-/*
+/**
  * Definition for singly-linked list.
  * class ListNode {
  *     constructor(val = 0, next = null) {
@@ -13512,19 +13509,19 @@ class Solution {
  */
 
 class Solution {
-  /*
+  /**
    * @param {ListNode} head
    * @param {number} n
    * @return {ListNode}
    */
   removeNthFromEnd(head, n) {
-    let n0 = new ListNode(0, head);
-    let n1 = n0,
-      n2 = n0;
-    for (let i = 0; i <= n; i++) n1 = n1.next;
-    while (n1) [n1, n2] = [n1.next, n2.next];
-    n2.next = n2.next.next;
-    return n0.next;
+    let n1 = head,
+      n2 = head;
+    for (let i = 0; i < n; i++) n2 = n2.next;
+    if (!n2) return head.next;
+    while (n2.next) [n1, n2] = [n1.next, n2.next];
+    n1.next = n1.next.next;
+    return head;
   }
 }
 ```
@@ -26082,7 +26079,62 @@ class Solution {
 https://neetcode.io/problems/integer-to-roman/question
 
 ```js
-
+class Solution {
+  /**
+   * @param {number} num
+   * @return {string}
+   */
+  intToRoman(num) {
+    let a = "";
+    while (num >= 1000) {
+      a += "M";
+      num -= 1000;
+    }
+    if (num >= 900) {
+      a += "CM";
+      num -= 900;
+    } else if (num >= 500) {
+      a += "D";
+      num -= 500;
+    } else if (num >= 400) {
+      a += "CD";
+      num -= 400;
+    }
+    while (num >= 100) {
+      a += "C";
+      num -= 100;
+    }
+    if (num >= 90) {
+      a += "XC";
+      num -= 90;
+    } else if (num >= 50) {
+      a += "L";
+      num -= 50;
+    } else if (num >= 40) {
+      a += "XL";
+      num -= 40;
+    }
+    while (num >= 10) {
+      a += "X";
+      num -= 10;
+    }
+    if (num >= 9) {
+      a += "IX";
+      num -= 9;
+    } else if (num >= 5) {
+      a += "V";
+      num -= 5;
+    } else if (num >= 4) {
+      a += "IV";
+      num -= 4;
+    }
+    while (num > 0) {
+      a += "I";
+      num--;
+    }
+    return a;
+  }
+}
 ```
 
 ## Pow(x, n) -150
