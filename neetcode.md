@@ -10671,18 +10671,39 @@ https://neetcode.io/problems/longest-substring-without-duplicates/question
 
 ```js
 class Solution {
+  /**
+   * @param {string} s
+   * @return {number}
+   */
+  lengthOfLongestSubstring(s) {
+    if (!s.length) return 0;
+    let a = {},
+      b = 1,
+      i = 0;
+    for (let ii = 0; ii < s.length; ii++) {
+      while (a[s[ii]]) a[s[i++]] = false;
+      a[s[ii]] = true;
+      b = Math.max(b, ii - i + 1);
+    }
+    return b;
+  }
+}
+```
+
+```js
+class Solution {
   /*
    * @param {string} s
    * @return {number}
    */
   lengthOfLongestSubstring(s) {
     let a = {},
-      l = 0,
-      b = 0;
-    for (let i = 0; i < s.length; i++) {
-      if (s[i] in a) l = Math.max(l, a[s[i]] + 1);
-      a[s[i]] = i;
-      b = Math.max(b, i - l + 1);
+      b = 0,;
+      i = 0;
+    for (let ii = 0; ii < s.length; ii++) {
+      if (s[ii] in a) i = Math.max(i, a[s[ii]] + 1);
+      a[s[ii]] = ii;
+      b = Math.max(b, ii - i + 1);
     }
     return b;
   }
@@ -25151,7 +25172,25 @@ class Solution {
 https://neetcode.io/problems/pow-x-n/question
 
 ```js
-
+class Solution {
+  /**
+   * @param {number} x
+   * @param {number} n
+   * @return {number}
+   */
+  myPow(x, n) {
+    if (n == 0) return 1;
+    let a = n;
+    if (a < 0) [x, a] = [1 / x, -a];
+    let b = 1;
+    while (a > 0) {
+      if (a % 2 == 1) b *= x;
+      x *= x;
+      a = Math.floor(a / 2);
+    }
+    return b;
+  }
+}
 ```
 
 ## Find the Punishment Number of an Integer

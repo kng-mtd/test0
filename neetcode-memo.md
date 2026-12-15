@@ -20,9 +20,13 @@
 | `a ??= b`   | `x=val0;x ??= val`     | `x = val0`    | `x`に値があればそのまま                         |
 |             | `x ??= val`            | `x = val`     | `x`が未定義なら代入                             |
 
-`(arr[i] ??= []).push(val)`　　　`arr[i]`がArray未定義ならば、新たにArray定義してvalを追加
+`arr[i]=(arr[i]??0)+1;`　　　`arr[i]`が定義済みならば＋１、未定義ならば１
 
-`(obj[key] ??= []).push(val)`　　　`obj[key]`がArray未定義ならば、新たにArray定義してvalを追加
+`obj[key]=(obj[key]??0)+1`　　　`obj[key]`が定義済みならば＋１、未定義ならば１
+
+`(arr[i] ??= []).push(val)`　　　`arr[i]`が未定義ならば、新たにArray定義してvalを追加
+
+`(obj[key] ??= []).push(val)`　　　`obj[key]`が未定義ならば、新たにArray定義してvalを追加
 
 ## Builtin Object
 
