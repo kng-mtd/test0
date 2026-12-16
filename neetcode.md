@@ -2344,51 +2344,47 @@ https://neetcode.io/problems/validate-parentheses/question
 
 ```js
 class Solution {
-    /**
-     * @param {string} s
-     * @return {boolean}
-     */
-    isValid(s) {
-        let n0=1,n1=0;
-        while(n1!=n0){
-            n0=s.length;
-                s=s.replace('()','').replace('[]','').replace('{}','');
-            n1=s.length;
-        }
-        return n1==0;
+  /**
+   * @param {string} s
+   * @return {boolean}
+   */
+  isValid(s) {
+    let n0 = 1,
+      n1 = 0;
+    while (n1 != n0) {
+      n0 = s.length;
+      s = s.replace("()", "").replace("[]", "").replace("{}", "");
+      n1 = s.length;
     }
+    return n1 == 0;
+  }
 }
-
 ```
 
 ```js
 class Solution {
-    /**
-     * @param {string} s
-     * @return {boolean}
-     */
-    isValid(s) {
-        let a=[];
-        for(let i of s){
-            const b=a.at(-1);
-            if(i==')'){
-                if(b!='(') return false
-                a.pop();
-            }
-            else if(i==']'){
-                if(b!='[') return false
-                a.pop();
-            }
-            else if(i=='}'){
-                if(b!='{') return false
-                a.pop();
-            }
-            else a.push(i);            
-        }
-        return a.length==0
+  /**
+   * @param {string} s
+   * @return {boolean}
+   */
+  isValid(s) {
+    let a = [];
+    for (let i of s) {
+      const b = a.at(-1);
+      if (i == ")") {
+        if (b != "(") return false;
+        a.pop();
+      } else if (i == "]") {
+        if (b != "[") return false;
+        a.pop();
+      } else if (i == "}") {
+        if (b != "{") return false;
+        a.pop();
+      } else a.push(i);
     }
+    return a.length == 0;
+  }
 }
-
 ```
 
 ## Implement Stack Using Queues
@@ -22000,29 +21996,31 @@ https://neetcode.io/problems/longest-palindromic-substring/question
 
 ```js
 class Solution {
-    /**
-     * @param {string} s
-     * @return {string}
-     */
-    longestPalindrome(s) {
-        const n=s.length;
-        let a=1,b=s[0];
-        for(let i0=0;i0<n;i0++){
-            let i=0;
-            while(i0-i>=0 && i0+i<n && s[i0-i]==s[i0+i]){
-                [a,b]= i*2+1>a ?[i*2+1,s.slice(i0-i,i0+i+1)] :[a,b];
-                i++;
-            }
-            i=0;
-            while(i0-i>=0 && i0+i+1<n && s[i0-i]==s[i0+i+1]){
-                [a,b]= i*2+2>a ?[i*2+2,s.slice(i0-i,i0+i+2)] :[a,b];
-                i++;
-            }
-        }
-        return b
+  /**
+   * @param {string} s
+   * @return {string}
+   */
+  longestPalindrome(s) {
+    const n = s.length;
+    let a = 1,
+      b = s[0];
+    for (let i0 = 0; i0 < n; i0++) {
+      let i = 0;
+      while (i0 - i >= 0 && i0 + i < n && s[i0 - i] == s[i0 + i]) {
+        [a, b] =
+          i * 2 + 1 > a ? [i * 2 + 1, s.slice(i0 - i, i0 + i + 1)] : [a, b];
+        i++;
+      }
+      i = 0;
+      while (i0 - i >= 0 && i0 + i + 1 < n && s[i0 - i] == s[i0 + i + 1]) {
+        [a, b] =
+          i * 2 + 2 > a ? [i * 2 + 2, s.slice(i0 - i, i0 + i + 2)] : [a, b];
+        i++;
+      }
     }
+    return b;
+  }
 }
-
 ```
 
 ## Palindromic Substrings -75 -150
