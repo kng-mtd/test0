@@ -2344,50 +2344,51 @@ https://neetcode.io/problems/validate-parentheses/question
 
 ```js
 class Solution {
-  /*
-   * @param {string} s
-   * @return {boolean}
-   */
-  isValid(s) {
-    let n = s.length;
-    while (true) {
-      const s1 = s.replace("()", "").replace("[]", "").replace("{}", "");
-      const n1 = s1.length;
-      if (n1 == 0) return true;
-      else if (n == n1) return false;
-      s = s1;
-      n = n1;
+    /**
+     * @param {string} s
+     * @return {boolean}
+     */
+    isValid(s) {
+        let n0=1,n1=0;
+        while(n1!=n0){
+            n0=s.length;
+                s=s.replace('()','').replace('[]','').replace('{}','');
+            n1=s.length;
+        }
+        return n1==0;
     }
-  }
 }
+
 ```
 
 ```js
 class Solution {
-  /*
-   * @param {string} s
-   * @return {boolean}
-   */
-  isValid(s) {
-    let a = [];
-    a.push(s[0]);
-    for (let i = 1; i < s.length; i++) {
-      const b = s[i],
-        c = a[a.length - 1];
-      if (b == ")") {
-        if (c == "(") a.pop();
-        else return false;
-      } else if (b == "]") {
-        if (c == "[") a.pop();
-        else return false;
-      } else if (b == "}") {
-        if (c == "{") a.pop();
-        else return false;
-      } else a.push(b);
+    /**
+     * @param {string} s
+     * @return {boolean}
+     */
+    isValid(s) {
+        let a=[];
+        for(let i of s){
+            const b=a.at(-1);
+            if(i==')'){
+                if(b!='(') return false
+                a.pop();
+            }
+            else if(i==']'){
+                if(b!='[') return false
+                a.pop();
+            }
+            else if(i=='}'){
+                if(b!='{') return false
+                a.pop();
+            }
+            else a.push(i);            
+        }
+        return a.length==0
     }
-    return a.length == 0;
-  }
 }
+
 ```
 
 ## Implement Stack Using Queues
@@ -2606,10 +2607,10 @@ class Solution {
    */
   isPalindrome(s) {
     const re = /[^a-z0-9]/g;
-    const ss = s.toLowerCase().replace(re, "");
+    s = s.toLowerCase().replace(re, "");
     let l = 0,
-      r = ss.length - 1;
-    while (l < r) if (ss[l++] != ss[r--]) return false;
+      r = s.length - 1;
+    while (l < r) if (s[l++] != s[r--]) return false;
     return true;
   }
 }
@@ -21999,37 +22000,29 @@ https://neetcode.io/problems/longest-palindromic-substring/question
 
 ```js
 class Solution {
-  /*
-   * @param {string} s
-   * @return {string}
-   */
-  longestPalindrome(s) {
-    const n = s.length;
-    let a = 0,
-      b = "";
-    for (let i = 0; i < n; i++) {
-      let l = i,
-        r = i;
-      while (l >= 0 && r < n && s[l] == s[r]) {
-        if (r - l + 1 > a) {
-          ((a = r - l + 1), (b = s.slice(l, r + 1)));
+    /**
+     * @param {string} s
+     * @return {string}
+     */
+    longestPalindrome(s) {
+        const n=s.length;
+        let a=1,b=s[0];
+        for(let i0=0;i0<n;i0++){
+            let i=0;
+            while(i0-i>=0 && i0+i<n && s[i0-i]==s[i0+i]){
+                [a,b]= i*2+1>a ?[i*2+1,s.slice(i0-i,i0+i+1)] :[a,b];
+                i++;
+            }
+            i=0;
+            while(i0-i>=0 && i0+i+1<n && s[i0-i]==s[i0+i+1]){
+                [a,b]= i*2+2>a ?[i*2+2,s.slice(i0-i,i0+i+2)] :[a,b];
+                i++;
+            }
         }
-        (l--, r++);
-      }
+        return b
     }
-    for (let i = 0; i < n; i++) {
-      let l = i,
-        r = i + 1;
-      while (l >= 0 && r < n && s[l] == s[r]) {
-        if (r - l + 1 > a) {
-          ((a = r - l + 1), (b = s.slice(l, r + 1)));
-        }
-        (l--, r++);
-      }
-    }
-    return b;
-  }
 }
+
 ```
 
 ## Palindromic Substrings -75 -150
