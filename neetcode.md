@@ -6947,16 +6947,30 @@ https://neetcode.io/problems/anagram-groups/question
 
 ```js
 class Solution {
-  /*
+  /**
+   * @param {string[]} strs
+   * @return {string[][]}
+   */
+  groupAnagrams(strs) {
+    let a = {};
+    for (let i of strs) (a[[...i].sort().join()] ??= []).push(i);
+    return Object.values(a);
+  }
+}
+```
+
+```js
+class Solution {
+  /**
    * @param {string[]} strs
    * @return {string[][]}
    */
   groupAnagrams(strs) {
     let a = {};
     for (let s of strs) {
-      const b = [...s].sort().join("");
-      a[b] ??= [];
-      a[b].push(s);
+      let b = Array(26).fill(0);
+      for (let c of s) b[c.charCodeAt(0) - 97]++;
+      (a[b.join(",")] ??= []).push(s);
     }
     return Object.values(a);
   }
@@ -10716,24 +10730,51 @@ https://neetcode.io/problems/longest-repeating-substring-with-replacement/questi
 
 ```js
 class Solution {
-  /*
+  /**
    * @param {string} s
    * @param {number} k
    * @return {number}
    */
   characterReplacement(s, k) {
     let a = {},
-      l = 0,
       b = 0,
-      c = 0;
-    for (let r = 0; r < s.length; r++) {
-      a[s[r]] = (a[s[r]] || 0) + 1;
-      b = Math.max(a[s[r]], b);
-      while (r - l + 1 - b > k) {
-        a[s[l]]--;
-        l++;
+      c = 0,
+      i = 0;
+    for (let ii = 0; ii < s.length; ii++) {
+      a[s[ii]] = (a[s[ii]] ?? 0) + 1;
+      b = Math.max(a[s[ii]], b);
+      while (ii - i + 1 - b > k) {
+        a[s[i]]--;
+        i++;
       }
-      c = Math.max(r - l + 1, c);
+      c = Math.max(ii - i + 1, c);
+    }
+    return c;
+  }
+}
+```
+
+```js
+class Solution {
+  /**
+   * @param {string} s
+   * @param {number} k
+   * @return {number}
+   */
+  characterReplacement(s, k) {
+    let a = Array(26).fill(0),
+      b = 0,
+      c = 0,
+      i1 = 0;
+    for (let i2 = 0; i2 < s.length; i2++) {
+      let i = s.charCodeAt(i2) - 65;
+      a[i]++;
+      b = Math.max(b, a[i]);
+      while (i2 - i1 + 1 - b > k) {
+        a[s.charCodeAt(i1) - 65]--;
+        i1++;
+      }
+      c = Math.max(c, i2 - i1 + 1);
     }
     return c;
   }
@@ -25198,7 +25239,28 @@ class Solution {
 https://neetcode.io/problems/find-the-punishment-number-of-an-integer/question
 
 ```js
+class Solution {
+  /**
+   * @param {number} n
+   * @return {number}
+   */
+  punishmentNumber(n) {
+    const dfs = (i, a, k) => {
+      const b = k ** 2 + "",
+        c = b.length;
+      if (a > k) return false;
+      if (i == c) return a == k;
+      for (let ii = i; ii < c; ii++) {
+        if (dfs(ii + 1, a + +b.slice(i, ii + 1), k)) return true;
+      }
+      return false;
+    };
 
+    let a = 0;
+    for (let k = 1; k <= n; k++) if (dfs(0, 0, k)) a += k ** 2;
+    return a;
+  }
+}
 ```
 
 ## Check if Number is a Sum of Powers of Three
