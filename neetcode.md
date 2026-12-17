@@ -3993,7 +3993,7 @@ class Solution {
 https://neetcode.io/problems/depth-of-binary-tree/question
 
 ```js
-/*
+/**
  * Definition for a binary tree node.
  * class TreeNode {
  *     constructor(val = 0, left = null, right = null) {
@@ -4005,20 +4005,20 @@ https://neetcode.io/problems/depth-of-binary-tree/question
  */
 
 class Solution {
-  /*
+  /**
    * @param {TreeNode} root
    * @return {number}
    */
   maxDepth(root) {
-    let a0 = 0;
     const dfs = (n, a) => {
       if (!n) return;
       a++;
-      a0 = a > a0 ? a : a0;
+      a0 = Math.max(a0, a);
       dfs(n.left, a);
       dfs(n.right, a);
-      return;
     };
+
+    let a0 = 0;
     dfs(root, 0);
     return a0;
   }
@@ -4026,7 +4026,7 @@ class Solution {
 ```
 
 ```js
-/*
+/**
  * Definition for a binary tree node.
  * class TreeNode {
  *     constructor(val = 0, left = null, right = null) {
@@ -4038,15 +4038,13 @@ class Solution {
  */
 
 class Solution {
-  /*
+  /**
    * @param {TreeNode} root
    * @return {number}
    */
   maxDepth(n) {
     if (!n) return 0;
-    const l = this.maxDepth(n.left);
-    const r = this.maxDepth(n.right);
-    return 1 + Math.max(l, r);
+    return Math.max(this.maxDepth(n.left), this.maxDepth(n.right)) + 1;
   }
 }
 ```
@@ -4126,7 +4124,7 @@ class Solution {
 https://neetcode.io/problems/same-binary-tree/question
 
 ```js
-/*
+/**
  * Definition for a binary tree node.
  * class TreeNode {
  *     constructor(val = 0, left = null, right = null) {
@@ -4138,7 +4136,7 @@ https://neetcode.io/problems/same-binary-tree/question
  */
 
 class Solution {
-  /*
+  /**
    * @param {TreeNode} p
    * @param {TreeNode} q
    * @return {boolean}
@@ -4146,9 +4144,9 @@ class Solution {
   isSameTree(p, q) {
     const dfs = (n1, n2) => {
       if (!n1 || !n2) return n1 === n2;
-      const l = dfs(n1.left, n2.left);
-      const r = dfs(n1.right, n2.right);
-      return l && r && n1.val == n2.val;
+      return (
+        dfs(n1.left, n2.left) && dfs(n1.right, n2.right) && n1.val == n2.val
+      );
     };
     return dfs(p, q);
   }
@@ -7165,28 +7163,30 @@ https://neetcode.io/problems/string-encode-and-decode/question
 
 ```js
 class Solution {
-  /*
+  /**
    * @param {string[]} strs
-   * @returns {string}
+   * @return {string}
    */
   encode(strs) {
     let a = "";
-    for (let i of strs) a += i.length + "!" + i;
+    for (let i of strs) a += i.length + "@" + i;
     return a;
   }
 
-  /*
+  /**
    * @param {string} str
    * @returns {string[]}
    */
   decode(str) {
-    let a = [];
-    while (str.length > 0) {
-      const b = str.indexOf("!");
-      const c = +str.slice(0, b);
-      str = str.slice(b + 1);
-      a.push(str.slice(0, c));
-      str = str.slice(c);
+    let a = [],
+      i = 0;
+    while (i < str.length) {
+      let b = "";
+      while (str[i] >= "0" && str[i] <= "9") b += str[i++];
+      b -= 0;
+      i++;
+      a.push(str.slice(i, i + b));
+      i += b;
     }
     return a;
   }
@@ -22023,28 +22023,56 @@ class Solution {
 }
 ```
 
+```js
+class Solution {
+  /**
+   * @param {string} s
+   * @return {string}
+   */
+  longestPalindrome(s) {
+    const n = s.length;
+    let a = 0,
+      b = 1;
+    for (let i0 = 0; i0 < n; i0++) {
+      let i = 0;
+      while (i0 - i >= 0 && i0 + i < n && s[i0 - i] === s[i0 + i]) {
+        [a, b] = i * 2 + 1 > b ? [i0 - i, i * 2 + 1] : [a, b];
+        i++;
+      }
+      i = 0;
+      while (i0 - i >= 0 && i0 + i + 1 < n && s[i0 - i] === s[i0 + i + 1]) {
+        [a, b] = i * 2 + 2 > b ? [i0 - i, i * 2 + 2] : [a, b];
+        i++;
+      }
+    }
+    return s.slice(a, a + b);
+  }
+}
+```
+
 ## Palindromic Substrings -75 -150
 
 https://neetcode.io/problems/palindromic-substrings/question
 
 ```js
 class Solution {
-  /*
+  /**
    * @param {string} s
    * @return {number}
    */
   countSubstrings(s) {
     const n = s.length;
     let a = 0;
-    for (let i = 0; i < n; i++) {
-      let l = i,
-        r = i;
-      while (l >= 0 && r < n && s[l] == s[r]) (a++, l--, r++);
+    for (let i0 = 0; i0 < n; i0++) {
+      let i = 1;
+      while (i0 - i >= 0 && i0 + i < n && s[i0 - i] == s[i0 + i]) i++;
+      a += i;
     }
-    for (let i = 0; i < n; i++) {
-      let l = i,
-        r = i + 1;
-      while (l >= 0 && r < n && s[l] == s[r]) (a++, l--, r++);
+    for (let i0 = 0; i0 < n - 1; i0++) {
+      if (s[i0] != s[i0 + 1]) continue;
+      let i = 1;
+      while (i0 - i >= 0 && i0 + i + 1 < n && s[i0 - i] == s[i0 + i + 1]) i++;
+      a += i;
     }
     return a;
   }
@@ -25259,7 +25287,20 @@ class Solution {
 https://neetcode.io/problems/check-if-number-is-a-sum-of-powers-of-three/question
 
 ```js
-
+class Solution {
+  /**
+   * @param {number} n
+   * @return {boolean}
+   */
+  checkPowersOfThree(n) {
+    while (n > 1) {
+      if (n % 3 == 0) n /= 3;
+      else if (n % 3 == 1) n--;
+      else return false;
+    }
+    return true;
+  }
+}
 ```
 
 ## Multiply Strings -150
