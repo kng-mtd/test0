@@ -25308,7 +25308,61 @@ class Solution {
 https://neetcode.io/problems/multiply-strings/question
 
 ```js
+class Solution {
+  /**
+   * @param {string} num1
+   * @param {string} num2
+   * @return {string}
+   */
+  multiply(num1, num2) {
+    if (num1 == "0" || num2 == "0") return "0";
+    const n1 = num1.length,
+      n2 = num2.length;
+    let a = Array(n1 + n2).fill(0);
+    const b1 = num1.split("").map(Number).reverse();
+    const b2 = num2.split("").map(Number).reverse();
+    for (let i1 = 0; i1 < n1; i1++) {
+      for (let i2 = 0; i2 < n2; i2++) a[i1 + i2] += b1[i1] * b2[i2];
+    }
+    for (let i = 1; i < n1 + n2; i++) {
+      a[i] += (a[i - 1] / 10) | 0;
+      a[i - 1] %= 10;
+    }
+    let c = "";
+    for (let i = n1 + n2 - 1; i >= 0; i--) c += a[i];
+    return a.at(-1) ? c : c.slice(1);
+  }
+}
+```
 
+```js
+class Solution {
+  /**
+   * @param {string} num1
+   * @param {string} num2
+   * @return {string}
+   */
+  multiply(num1, num2) {
+    if (num1 == "0" || num2 == "0") return "0";
+    const n1 = num1.length,
+      n2 = num2.length;
+    let a = new Array(n1 + n2).fill(0);
+    for (let i1 = 0; i1 < n1; i1++) {
+      const d1 = num1.charCodeAt(n1 - 1 - i1) - 48;
+      for (let i2 = 0; i2 < n2; i2++) {
+        const d2 = num2.charCodeAt(n2 - 1 - i2) - 48;
+        a[i1 + i2] += d1 * d2;
+      }
+    }
+    for (let i = 1; i < n1 + n2; i++) {
+      a[i] += (a[i - 1] / 10) | 0;
+      a[i - 1] %= 10;
+    }
+    let c = "";
+    for (let i = n1 + n2 - 1; i >= 0; i--) c += a[i];
+    return a.at(-1) ? c : c.slice(1);
+  }
+}
 ```
 
 ## Detect Squares -150
