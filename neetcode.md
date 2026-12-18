@@ -25538,7 +25538,44 @@ https://neetcode.io/problems/trapping-rain-water/question
 https://neetcode.io/problems/minimum-window-with-characters/question
 
 ```js
-
+class Solution {
+  /**
+   * @param {string} s
+   * @param {string} t
+   * @return {string}
+   */
+  minWindow(s, t) {
+    let n0 = s.length,
+      n1 = t.length;
+    if (n1 > n0) return "";
+    let a = {};
+    for (let i of "abcdefghijklmnopqrstuvwxyz") {
+      a[i] = 0;
+      a[i.toUpperCase()] = 0;
+    }
+    for (let i of t) a[i] += 1;
+    let i0 = 0,
+      i1 = 0,
+      i2 = 0,
+      b = Infinity,
+      c = n1;
+    while (i1 < n0) {
+      if (a[s[i1]] > 0) c--;
+      a[s[i1]]--;
+      while (c == 0) {
+        if (i1 - i2 + 1 < b) {
+          b = i1 - i2 + 1;
+          i0 = i2;
+        }
+        a[s[i2]]++;
+        if (a[s[i2]] > 0) c++;
+        i2++;
+      }
+      i1++;
+    }
+    return b == Infinity ? "" : s.slice(i0, i0 + b);
+  }
+}
 ```
 
 ## Sliding Window - Sliding Window Maximum -150
@@ -25562,7 +25599,44 @@ https://neetcode.io/problems/median-of-two-sorted-arrays/question
 https://neetcode.io/problems/merge-k-sorted-linked-lists/question
 
 ```js
+/**
+ * Definition for singly-linked list.
+ * class ListNode {
+ *     constructor(val = 0, next = null) {
+ *         this.val = val;
+ *         this.next = next;
+ *     }
+ * }
+ */
+class Solution {
+  /**
+   * @param {ListNode[]} lists
+   * @return {ListNode}
+   */
+  mergeKLists(lists) {
+    if (!lists.length) return null;
+    let a = lists.slice(),
+      b = 1;
+    while (b < a.length) {
+      for (let i = 0; i + b < a.length; i += b * 2)
+        a[i] = this.fn(a[i], a[i + b]);
+      b *= 2;
+    }
+    return a[0];
+  }
 
+  fn(l1, l2) {
+    let n0 = new ListNode(0),
+      n = n0;
+    while (l1 && l2) {
+      [n.next, l1, l2] =
+        l1.val < l2.val ? [l1, l1.next, l2] : [l2, l1, l2.next];
+      n = n.next;
+    }
+    n.next = l1 || l2;
+    return n0.next;
+  }
+}
 ```
 
 ## Linked List - Reverse Nodes in K-Group -150
@@ -25578,7 +25652,36 @@ https://neetcode.io/problems/reverse-nodes-in-k-group/question
 https://neetcode.io/problems/binary-tree-maximum-path-sum/question
 
 ```js
+/**
+ * Definition for a binary tree node.
+ * class TreeNode {
+ *     constructor(val = 0, left = null, right = null) {
+ *         this.val = val;
+ *         this.left = left;
+ *         this.right = right;
+ *     }
+ * }
+ */
 
+class Solution {
+  /**
+   * @param {TreeNode} root
+   * @return {number}
+   */
+  maxPathSum(root) {
+    const dfs = (n) => {
+      if (!n) return 0;
+      const l = Math.max(0, dfs(n.left));
+      const r = Math.max(0, dfs(n.right));
+      a = Math.max(a, n.val + l + r);
+      return n.val + Math.max(l, r);
+    };
+
+    let a = -Infinity;
+    dfs(root);
+    return a;
+  }
+}
 ```
 
 ## Trees - Serialize and Deserialize Binary Tree -75 -150
@@ -25586,7 +25689,62 @@ https://neetcode.io/problems/binary-tree-maximum-path-sum/question
 https://neetcode.io/problems/serialize-and-deserialize-binary-tree/question
 
 ```js
+/**
+ * Definition for a binary tree node.
+ * class TreeNode {
+ *     constructor(val = 0, left = null, right = null) {
+ *         this.val = val;
+ *         this.left = left;
+ *         this.right = right;
+ *     }
+ * }
+ */
 
+class Codec {
+  /**
+   * Encodes a tree to a single string.
+   *
+   * @param {TreeNode} root
+   * @return {string}
+   */
+  serialize(root) {
+    const dfs = (n) => {
+      if (!n) {
+        a.push("N");
+        return;
+      }
+      a.push(n.val);
+      dfs(n.left);
+      dfs(n.right);
+    };
+
+    let a = [];
+    dfs(root);
+    return a.join(",");
+  }
+
+  /**
+   * Decodes your encoded data to tree.
+   *
+   * @param {string} data
+   * @return {TreeNode}
+   */
+  deserialize(data) {
+    const dfs = () => {
+      if (a[i] == "N") {
+        i++;
+        return null;
+      }
+      let n = new TreeNode(+a[i++]);
+      n.left = dfs();
+      n.right = dfs();
+      return n;
+    };
+    let a = data.split(","),
+      i = 0;
+    return dfs();
+  }
+}
 ```
 
 ## Tries - Word Search II -75 -150
@@ -25682,5 +25840,96 @@ https://neetcode.io/problems/swim-in-rising-water/question
 https://neetcode.io/problems/foreign-dictionary/question
 
 ```js
+class Solution {
+  /**
+   * @param {string[]} words
+   * @return {string}
+   */
+  foreignDictionary(words) {
+    let a = {},
+      b = {};
+    for (let w of words) {
+      for (let c of w) {
+        a[c] ??= [];
+        b[c] ??= 0;
+      }
+    }
+    for (let i = 0; i < words.length - 1; i++) {
+      let w1 = words[i],
+        w2 = words[i + 1];
+      const n = Math.min(w1.length, w2.length);
+      let j = 0;
+      while (j < n && w1[j] == w2[j]) j++;
+      if (j == n) {
+        if (w1.length > w2.length) return "";
+        continue;
+      }
+      const c = w1[j],
+        d = w2[j];
+      if (!a[c].includes(d)) {
+        a[c].push(d);
+        b[d]++;
+      }
+    }
+    let q = [];
+    for (let c in b) if (b[c] == 0) q.push(c);
+    let ans = "",
+      i = 0;
+    while (i < q.length) {
+      let c = q[i++];
+      ans += c;
+      for (let d of a[c]) {
+        b[d]--;
+        if (b[d] == 0) q.push(d);
+      }
+    }
+    return ans.length == Object.keys(b).length ? ans : "";
+  }
+}
+```
 
+```js
+class Solution {
+  /**
+   * @param {string[]} words
+   * @returns {string}
+   */
+  foreignDictionary(words) {
+    const n = words.length;
+    let a = {};
+    for (const i of words) {
+      for (const ii of i) a[ii] ??= [];
+    }
+    for (let i = 0; i < n - 1; i++) {
+      const b1 = words[i],
+        b2 = words[i + 1],
+        c = Math.min(b1.length, b2.length);
+      let ii = 0;
+      while (ii < c && b1[ii] == b2[ii]) ii++;
+      if (ii == c) {
+        if (b1.length > b2.length) return "";
+        continue;
+      }
+      a[b1[ii]].push(b2[ii]);
+    }
+
+    let c = new Set(),
+      d = new Set(),
+      e = [];
+
+    const dfs = (i) => {
+      if (c.has(i)) return false;
+      if (d.has(i)) return true;
+      c.add(i);
+      for (let ii of a[i]) if (!dfs(ii)) return false;
+      c.delete(i);
+      d.add(i);
+      e.push(i);
+      return true;
+    };
+
+    for (let i of Object.keys(a)) if (!dfs(i)) return "";
+    return e.reverse().join("");
+  }
+}
 ```
