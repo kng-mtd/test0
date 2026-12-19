@@ -4145,7 +4145,7 @@ class Solution {
     const dfs = (n1, n2) => {
       if (!n1 || !n2) return n1 === n2;
       return (
-        dfs(n1.left, n2.left) && dfs(n1.right, n2.right) && n1.val == n2.val
+        n1.val == n2.val && dfs(n1.left, n2.left) && dfs(n1.right, n2.right)
       );
     };
     return dfs(p, q);
@@ -13670,45 +13670,6 @@ class Solution {
    * @return {TreeNode}
    */
   lowestCommonAncestor(root, p, q) {
-    const dfs = (n, a, b) => {
-      if (!n) return null;
-      b.push(n);
-      if (n === a) return [...b];
-      const l = dfs(n.left, a, b);
-      if (l) return l;
-      const r = dfs(n.right, a, b);
-      if (r) return r;
-      b.pop();
-      return null;
-    };
-    const b1 = dfs(root, p, []);
-    const b2 = dfs(root, q, []);
-    let c = root;
-    for (let i = 0; i < Math.min(b1.length, b2.length); i++) {
-      if (b1[i] !== b2[i]) break;
-      c = b1[i];
-    }
-    return c;
-  }
-}
-```
-
-```js
-/*
- * Definition for a binary tree node.
- * function TreeNode(val) {
- *     this.val = val;
- *     this.left = this.right = null;
- * }
- */
-class Solution {
-  /*
-   * @param {TreeNode} root
-   * @param {TreeNode} p
-   * @param {TreeNode} q
-   * @return {TreeNode}
-   */
-  lowestCommonAncestor(root, p, q) {
     if (!root || root === p || root === q) return root;
     const l = this.lowestCommonAncestor(root.left, p, q);
     const r = this.lowestCommonAncestor(root.right, p, q);
@@ -13785,7 +13746,7 @@ class Solution {
 https://neetcode.io/problems/lowest-common-ancestor-in-binary-search-tree/question
 
 ```js
-/*
+/**
  * Definition for a binary tree node.
  * class TreeNode {
  *     constructor(val = 0, left = null, right = null) {
@@ -13797,7 +13758,7 @@ https://neetcode.io/problems/lowest-common-ancestor-in-binary-search-tree/questi
  */
 
 class Solution {
-  /*
+  /**
    * @param {TreeNode} root
    * @param {TreeNode} p
    * @param {TreeNode} q
@@ -13805,39 +13766,11 @@ class Solution {
    */
   lowestCommonAncestor(root, p, q) {
     while (root) {
-      if (p.val < root.val && q.val < root.val) root = root.left;
-      else if (p.val > root.val && q.val > root.val) root = root.right;
+      const a = root.val;
+      if (p.val < a && q.val < a) root = root.left;
+      else if (p.val > a && q.val > a) root = root.right;
       else return root;
     }
-  }
-}
-```
-
-```js
-/*
- * Definition for a binary tree node.
- * class TreeNode {
- *     constructor(val = 0, left = null, right = null) {
- *         this.val = val;
- *         this.left = left;
- *         this.right = right;
- *     }
- * }
- */
-
-class Solution {
-  /*
-   * @param {TreeNode} root
-   * @param {TreeNode} p
-   * @param {TreeNode} q
-   * @return {TreeNode}
-   */
-  lowestCommonAncestor(root, p, q) {
-    if (p.val < root.val && q.val < root.val)
-      return this.lowestCommonAncestor(root.left, p, q);
-    if (p.val > root.val && q.val > root.val)
-      return this.lowestCommonAncestor(root.right, p, q);
-    return root;
   }
 }
 ```
@@ -14582,7 +14515,7 @@ class Solution {
 https://neetcode.io/problems/construct-binary-tree-from-inorder-and-postorder-traversal/question
 
 ```js
-/*
+/**
  * Definition for a binary tree node.
  * class TreeNode {
  *     constructor(val = 0, left = null, right = null) {
@@ -14593,23 +14526,25 @@ https://neetcode.io/problems/construct-binary-tree-from-inorder-and-postorder-tr
  * }
  */
 class Solution {
-  /*
+  /**
    * @param {number[]} inorder
    * @param {number[]} postorder
    * @return {TreeNode}
    */
   buildTree(inorder, postorder) {
-    let a = new Map();
-    for (let i = 0; i < inorder.length; i++) a.set(inorder[i], i);
+    let a = {};
+    for (let i = 0; i < inorder.length; i++) a[inorder[i]] = i;
     let b = postorder.length - 1;
-    function dfs(l, r) {
+
+    const dfs = (l, r) => {
       if (l > r) return null;
-      let root = new TreeNode(postorder[b--]);
-      let m = a.get(root.val);
-      root.right = dfs(m + 1, r);
-      root.left = dfs(l, m - 1);
-      return root;
-    }
+      let n = new TreeNode(postorder[b--]);
+      const m = a[n.val];
+      n.right = dfs(m + 1, r);
+      n.left = dfs(l, m - 1);
+      return n;
+    };
+
     return dfs(0, inorder.length - 1);
   }
 }
@@ -14757,7 +14692,7 @@ class Solution {
 https://neetcode.io/problems/kth-smallest-integer-in-bst/question
 
 ```js
-/*
+/**
  * Definition for a binary tree node.
  * class TreeNode {
  *     constructor(val = 0, left = null, right = null) {
@@ -14769,25 +14704,26 @@ https://neetcode.io/problems/kth-smallest-integer-in-bst/question
  */
 
 class Solution {
-  /*
+  /**
    * @param {TreeNode} root
    * @param {number} k
    * @return {number}
    */
   kthSmallest(root, k) {
-    let a = 0,
-      b = [],
-      c = root;
-    while (c || b.length) {
-      while (c) {
-        b.push(c);
-        c = c.left;
+    const dfs = (n) => {
+      if (!n) return;
+      dfs(n.left);
+      b++;
+      if (b == k) {
+        a = n.val;
+        return;
       }
-      c = b.pop();
-      a += 1;
-      if (a == k) return c.val;
-      c = c.right;
-    }
+      dfs(n.right);
+    };
+    let a,
+      b = 0;
+    dfs(root);
+    return a;
   }
 }
 ```
@@ -15855,38 +15791,57 @@ const getDirections = (root, startValue, destValue) => {
 https://neetcode.io/problems/implement-prefix-tree/question
 
 ```js
+class TrieNode {
+  constructor() {
+    this.child = Array(26);
+    this.end = false;
+  }
+}
+
 class PrefixTree {
   constructor() {
-    this.str = [];
+    this.root = new TrieNode();
   }
 
-  /*
+  /**
    * @param {string} word
    * @return {void}
    */
   insert(word) {
-    word += "@";
-    let a = "";
-    for (let i = 0; i < word.length; i++) {
-      a += word[i];
-      if (!this.str.includes(a)) this.str.push(a);
+    let a = this.root;
+    for (let i of word) {
+      const ii = i.charCodeAt(0) - 97;
+      if (!a.child[ii]) a.child[ii] = new TrieNode();
+      a = a.child[ii];
     }
+    a.end = true;
   }
 
-  /*
+  /**
    * @param {string} word
    * @return {boolean}
    */
   search(word) {
-    return this.str.includes(word + "@");
+    let a = this.walk(word);
+    return a !== null && a.end;
   }
 
-  /*
+  /**
    * @param {string} prefix
    * @return {boolean}
    */
   startsWith(prefix) {
-    return this.str.includes(prefix);
+    return this.walk(prefix) !== null;
+  }
+
+  walk(str) {
+    let a = this.root;
+    for (let i of str) {
+      const b = a.child[i.charCodeAt(0) - 97];
+      if (!b) return null;
+      a = b;
+    }
+    return a;
   }
 }
 ```
@@ -15904,43 +15859,43 @@ class PrefixTree {
     this.root = new TrieNode();
   }
 
-  /*
+  /**
    * @param {string} word
    * @return {void}
    */
   insert(word) {
     let n = this.root;
     for (let c of word) {
-      if (!(c in n.child)) n.child[c] = new TrieNode();
+      if (!n.child[c]) n.child[c] = new TrieNode();
       n = n.child[c];
     }
     n.end = true;
   }
 
-  /*
+  /**
    * @param {string} word
    * @return {boolean}
    */
   search(word) {
-    let n = this.root;
-    for (let c of word) {
-      if (!(c in n.child)) return false;
-      n = n.child[c];
-    }
-    return n.end;
+    let n = this.walk(word);
+    return n !== null && n.end;
   }
 
-  /*
+  /**
    * @param {string} prefix
    * @return {boolean}
    */
   startsWith(prefix) {
+    return this.walk(prefix) !== null;
+  }
+
+  walk(str) {
     let n = this.root;
-    for (let c of prefix) {
-      if (!(c in n.child)) return false;
+    for (let c of str) {
+      if (!n.child[c]) return null;
       n = n.child[c];
     }
-    return true;
+    return n;
   }
 }
 ```
@@ -15962,20 +15917,20 @@ class WordDictionary {
     this.root = new TrieNode();
   }
 
-  /*
+  /**
    * @param {string} word
    * @return {void}
    */
   addWord(word) {
     let n = this.root;
     for (let c of word) {
-      if (!(c in n.child)) n.child[c] = new TrieNode();
+      if (!n.child[c]) n.child[c] = new TrieNode();
       n = n.child[c];
     }
     n.end = true;
   }
 
-  /*
+  /**
    * @param {string} word
    * @return {boolean}
    */
@@ -15985,11 +15940,66 @@ class WordDictionary {
       for (let i = k; i < word.length; i++) {
         const c = word[i];
         if (c != ".") {
-          if (!(c in n.child)) return false;
+          if (!n.child[c]) return false;
           n = n.child[c];
         } else {
-          for (let ci of Object.values(n.child)) {
-            if (dfs(i + 1, ci)) return true;
+          for (let cc of Object.values(n.child)) {
+            if (dfs(i + 1, cc)) return true;
+          }
+          return false;
+        }
+      }
+      return n.end;
+    };
+    return dfs(0, this.root);
+  }
+}
+```
+
+```js
+class TrieNode {
+  constructor() {
+    this.child = new Array(26).fill(null);
+    this.end = false;
+  }
+}
+
+class WordDictionary {
+  constructor() {
+    this.root = new TrieNode();
+  }
+
+  /**
+   * @param {string} word
+   * @return {void}
+   */
+  addWord(word) {
+    let n = this.root;
+    for (let i of word) {
+      const ii = i.charCodeAt(0) - 97;
+      if (!n.child[ii]) n.child[ii] = new TrieNode();
+      n = n.child[ii];
+    }
+    n.end = true;
+  }
+
+  /**
+   * @param {string} word
+   * @return {boolean}
+   */
+  search(word) {
+    const dfs = (k, root) => {
+      let n = root;
+      for (let i = k; i < word.length; i++) {
+        const c = word[i];
+        if (c !== ".") {
+          const ii = c.charCodeAt(0) - 97;
+          if (!n.child[ii]) return false;
+          n = n.child[ii];
+        } else {
+          const a = n.child;
+          for (let ii = 0; ii < 26; ii++) {
+            if (a[ii] && dfs(i + 1, a[ii])) return true;
           }
           return false;
         }
@@ -25370,7 +25380,36 @@ class Solution {
 https://neetcode.io/problems/count-squares/question
 
 ```js
+class CountSquares {
+  constructor() {
+    this.a = {};
+  }
 
+  /**
+   * @param {number[]} point
+   * @return {void}
+   */
+  add(point) {
+    const k = point.join(",");
+    this.a[k] = (this.a[k] || 0) + 1;
+  }
+
+  /**
+   * @param {number[]} point
+   * @return {number}
+   */
+  count(point) {
+    const [x1, y1] = point;
+    let a = 0;
+    for (let k in this.a) {
+      const [x2, y2] = k.split(",").map(Number);
+      if (x1 == x2 || Math.abs(x1 - x2) != Math.abs(y1 - y2)) continue;
+      a +=
+        this.a[k] * (this.a[x1 + "," + y2] || 0) * (this.a[x2 + "," + y1] || 0);
+    }
+    return a;
+  }
+}
 ```
 
 ## Robot Bounded In Circle
@@ -25752,7 +25791,65 @@ class Codec {
 https://neetcode.io/problems/search-for-word-ii/question
 
 ```js
+class TrieNode {
+  constructor() {
+    this.child = {};
+    this.word = null;
+  }
+}
 
+class Solution {
+  /**
+   * @param {character[][]} board
+   * @param {string[]} words
+   * @return {string[]}
+   */
+  findWords(board, words) {
+    const root = new TrieNode();
+    for (let i of words) {
+      let a = root;
+      for (let ii of i) {
+        if (!a.child[ii]) a.child[ii] = new TrieNode();
+        a = a.child[ii];
+      }
+      a.word = i;
+    }
+
+    const dfs = (y, x, node) => {
+      const c = board[y][x];
+      const a = node.child[c];
+      if (!a) return;
+      if (a.word != null) {
+        b.push(a.word);
+        a.word = null;
+      }
+      board[y][x] = "@";
+      for (const [dy, dx] of dirs) {
+        const y1 = y + dy,
+          x1 = x + dx;
+        if (y1 >= 0 && y1 < m && x1 >= 0 && x1 < n && board[y1][x1] != "@")
+          dfs(y1, x1, a);
+      }
+      board[y][x] = c;
+      if (a.word == null && Object.keys(a.child).length == 0)
+        delete node.child[c];
+    };
+
+    const m = board.length,
+      n = board[0].length,
+      dirs = [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ];
+    let b = [];
+    for (let y = 0; y < m; y++) {
+      for (let x = 0; x < n; x++) dfs(y, x, root);
+    }
+    return b;
+  }
+}
 ```
 
 ## Heap/Priority Queue - Find Median From Data Stream -75 -150
