@@ -25857,7 +25857,70 @@ class Solution {
 https://neetcode.io/problems/find-median-in-a-data-stream/question
 
 ```js
+class MinHeap {
+  constructor(cmp = (x1, x2) => x1 - x2) {
+    this.data = [];
+    this.cmp = cmp;
+  }
+  get size() {
+    return this.data.length;
+  }
+  peek() {
+    return this.data[0];
+  }
+  push(x) {
+    this._move(this.data.push(x) - 1, x, -1);
+  }
+  pop() {
+    const h = this.data,
+      top = h[0],
+      last = h.pop();
+    if (h.length > 0) this._move(0, last, 1);
+    return top;
+  }
+  _move(i, x, dir) {
+    const h = this.data,
+      cmp = this.cmp;
+    while (true) {
+      let j;
+      if (dir < 0) {
+        if (i === 0) break;
+        j = (i - 1) >> 1;
+        if (cmp(h[j], x) <= 0) break;
+      } else {
+        j = i * 2 + 1;
+        if (j >= h.length) break;
+        if (j + 1 < h.length && cmp(h[j + 1], h[j]) < 0) j++;
+        if (cmp(x, h[j]) <= 0) break;
+      }
+      h[i] = h[j];
+      i = j;
+    }
+    h[i] = x;
+  }
+}
 
+class MedianFinder {
+  constructor() {
+    this.lower = new MinHeap((x1, x2) => x2 - x1);
+    this.upper = new MinHeap();
+  }
+
+  addNum(num) {
+    this.lower.push(num);
+    this.upper.push(this.lower.pop());
+    if (this.lower.size < this.upper.size) {
+      this.lower.push(this.upper.pop());
+    }
+  }
+
+  findMedian() {
+    if (this.lower.size > this.upper.size) {
+      return this.lower.peek();
+    }
+    return (this.lower.peek() + this.upper.peek()) / 2;
+  }
+}
 ```
 
 ## Intervals - Minimum Interval to Include Each Query -150

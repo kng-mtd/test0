@@ -881,136 +881,52 @@ console.log(dijkstra(n, a, 0));
 
 ## Heap
 
-Min-heap Function
-
-```js
-let heap = [];
-
-const set = (x) => {
-  let i = heap.length;
-  while (i > 0) {
-    const p = (i - 1) >> 1;
-    if (heap[p] <= x) break;
-    heap[i] = heap[p];
-    i = p;
-  }
-  heap[i] = x;
-};
-
-const get = () => {
-  const x = heap.pop(),
-    n = heap.length;
-  if (!n) return x;
-  const a = heap[0];
-  let i = 0;
-  while (true) {
-    let c = i * 2 + 1;
-    if (c >= n) break;
-    if (heap[c + 1] < heap[c]) c++;
-    if (heap[c] >= x) break;
-    heap[i] = heap[c];
-    i = c;
-  }
-  heap[i] = x;
-  return a;
-};
-```
-
-Min-heap Class
-
-```js
-class MinHeap {
-  constructor(nums) {
-    this.heap = [...nums].sort((x1, x2) => x1 - x2);
-  }
-
-  set(x) {
-    const a = this.heap;
-    let i = a.length;
-    while (i > 0) {
-      const p = (i - 1) >> 1;
-      if (a[p] <= x) break;
-      a[i] = a[p];
-      i = p;
-    }
-    a[i] = x;
-  }
-
-  get() {
-    const a = this.heap,
-      x = a.pop(),
-      n = a.length;
-    if (!n) return x;
-    const b = a[0];
-    let i = 0;
-    while (true) {
-      let c = i * 2 + 1;
-      if (c >= n) break;
-      if (a[c + 1] < a[c]) c++;
-      if (a[c] >= x) break;
-      a[i] = a[c];
-      i = c;
-    }
-    a[i] = x;
-    return b;
-  }
-
-  top() {
-    return this.heap[0];
-  }
-
-  size() {
-    return this.heap.length;
-  }
-}
-```
-
-General heap Class
-
 ```js
 class Heap {
-  constructor(fn1 = (a, b) => a < b) {
+  constructor(cmp = (x1, x2) => x1 - x2) {
     this.data = [];
-    this.fn1 = fn1;
+    this.cmp = cmp;
   }
-  size() {
+
+  get size() {
     return this.data.length;
   }
-  isEmpty() {
-    return this.data.length == 0;
-  }
-  top() {
+
+  peek() {
     return this.data[0];
   }
-  push(value) {
-    const a = this.data;
-    a.push(value);
-    let i = a.length - 1;
-    while (i > 0) {
-      const p = (i - 1) >> 1;
-      if (this.fn1(a[p], a[i])) break;
-      [a[p], a[i]] = [a[i], a[p]];
-      i = p;
-    }
+
+  push(x) {
+    this._move(this.data.push(x) - 1, x, -1);
   }
+
   pop() {
-    const a = this.data;
-    if (a.length == 0) return undefined;
-    if (a.length == 1) return a.pop();
-    const top = a[0];
-    a[0] = a.pop();
-    let i = 0;
-    while (true) {
-      let l = i * 2 + 1;
-      let r = i * 2 + 2;
-      let id = i;
-      if (l < a.length && !this.fn1(a[id], a[l])) id = l;
-      if (r < a.length && !this.fn1(a[id], a[r])) id = r;
-      if (id == i) break;
-      [a[i], a[id]] = [a[id], a[i]];
-      i = id;
-    }
+    const h = this.data;
+    const top = h[0];
+    const last = h.pop();
+    if (h.length > 0) this._move(0, last, 1);
     return top;
+  }
+
+  _move(i, x, dir) {
+    const h = this.data;
+    const cmp = this.cmp;
+    while (true) {
+      let j;
+      if (dir < 0) {
+        if (i === 0) break;
+        j = (i - 1) >> 1;
+        if (cmp(h[j], x) <= 0) break;
+      } else {
+        j = i * 2 + 1;
+        if (j >= h.length) break;
+        if (j + 1 < h.length && cmp(h[j + 1], h[j]) < 0) j++;
+        if (cmp(x, h[j]) <= 0) break;
+      }
+      h[i] = h[j];
+      i = j;
+    }
+    h[i] = x;
   }
 }
 ```
@@ -1018,34 +934,51 @@ class Heap {
 min heap:
 
 ```js
-const h = new Heap((a, b) => a < b);
-
-h.push(5);
-h.push(2);
-h.push(8);
-
-console.log(h.pop()); // 2
+const minH = new MinHeap();
+minH.push(5);
+minH.push(2);
+minH.push(8);
+console.log(minH.pop()); // 2
 ```
 
 max heap:
 
 ```js
-const h = new Heap((a, b) => a > b);
-
-h.push(5);
-h.push(2);
-h.push(8);
-
-console.log(h.pop()); // 8
+const maxH = new MinHeap((x1, x2) => x2 - x1);
+maxH.push(5);
+maxH.push(2);
+maxH.push(8);
+console.log(maxH.pop()); // 8
 ```
 
-オブジェクト 1. score 降順、2. name 昇順
+stream median
 
 ```js
-const h = new Heap((a, b) => {
-  if (a.score !== b.score) return a.score > b.score;
-  else return a.name < b.name;
-});
+class MedianFinder {
+  constructor() {
+    this.lower = new MinHeap((x1, x2) => x2 - x1); // 下半分（最大値が先頭）
+    this.upper = new MinHeap(); // 上半分（最小値が先頭）
+  }
+
+  addNum(num) {
+    this.lower.push(num);
+    this.upper.push(this.lower.pop());
+    if (this.lower.size < this.upper.size) this.lower.push(this.upper.pop());
+  }
+
+  findMedian() {
+    return this.lower.size > this.upper.size
+      ? this.lower.peek()
+      : (this.lower.peek() + this.upper.peek()) / 2;
+  }
+}
+
+const data = [4, 2, 8, 10, 6, 0, 12];
+const mf = new MedianFinder();
+for (let x of data) {
+  const median = mf.addAndFindMedian(x);
+  console.log({ x, median });
+}
 ```
 
 ---
