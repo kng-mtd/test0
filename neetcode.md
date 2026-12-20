@@ -395,9 +395,8 @@ class Solution {
    */
   isAnagram(s, t) {
     if (s.length != t.length) return false;
-    const c1 = s.split("").sort();
-    const c2 = t.split("").sort();
-
+    const c1 = s.split("").sort(),
+      c2 = t.split("").sort();
     for (let i = 0; i < s.length; i++) if (c1[i] != c2[i]) return false;
     return true;
   }
@@ -25417,7 +25416,26 @@ class CountSquares {
 https://neetcode.io/problems/robot-bounded-in-circle/question
 
 ```js
-
+class Solution {
+    /**
+     * @param {string} instructions
+     * @return {boolean}
+     */
+    isRobotBounded(instructions) {
+        const dir=[[0,1],[-1,0],[0,-1],[1,0]];
+        let x=0,y=0,k=400;
+        for(let i=0;i<4;i++){
+            for(let i of instructions){
+                const [dx,dy]=dir[k%4];
+                if(i=='L') k++;
+                else if(i=='R') k--;
+                else [x,y]=[x+dx,y+dy];
+            }
+            if(x==0 && y==0) return true
+        }
+        return false
+    }
+}
 ```
 
 ## Walking Robot Simulation
@@ -25855,6 +25873,34 @@ class Solution {
 ## Heap/Priority Queue - Find Median From Data Stream -75 -150
 
 https://neetcode.io/problems/find-median-in-a-data-stream/question
+
+```js
+class MedianFinder {
+    constructor() {
+        this.a=[];
+    }
+    /**
+     *
+     * @param {number} num
+     * @return {void}
+     */
+    addNum(num) {
+        let l=0,r=this.a.length-1;
+        while(l<=r){
+            const m=l+r>>1;
+            [l,r]=this.a[m]<num ? [m+1,r] : [l,m-1];
+        }
+        this.a.splice(l, 0, num);
+    }
+    /**
+     * @return {number}
+     */
+    findMedian() {
+        const n=this.a.length;
+        return n%2 ? this.a[n>>1] : (this.a[(n>>1)-1]+this.a[n>>1])/2
+    }
+}
+```
 
 ```js
 class MinHeap {
