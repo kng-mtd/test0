@@ -25417,24 +25417,31 @@ https://neetcode.io/problems/robot-bounded-in-circle/question
 
 ```js
 class Solution {
-    /**
-     * @param {string} instructions
-     * @return {boolean}
-     */
-    isRobotBounded(instructions) {
-        const dir=[[0,1],[-1,0],[0,-1],[1,0]];
-        let x=0,y=0,k=400;
-        for(let i=0;i<4;i++){
-            for(let i of instructions){
-                const [dx,dy]=dir[k%4];
-                if(i=='L') k++;
-                else if(i=='R') k--;
-                else [x,y]=[x+dx,y+dy];
-            }
-            if(x==0 && y==0) return true
-        }
-        return false
+  /**
+   * @param {string} instructions
+   * @return {boolean}
+   */
+  isRobotBounded(instructions) {
+    const dir = [
+      [0, 1],
+      [-1, 0],
+      [0, -1],
+      [1, 0],
+    ];
+    let x = 0,
+      y = 0,
+      k = 400;
+    for (let i = 0; i < 4; i++) {
+      for (let i of instructions) {
+        const [dx, dy] = dir[k % 4];
+        if (i == "L") k++;
+        else if (i == "R") k--;
+        else [x, y] = [x + dx, y + dy];
+      }
+      if (x == 0 && y == 0) return true;
     }
+    return false;
+  }
 }
 ```
 
@@ -25443,7 +25450,35 @@ class Solution {
 https://neetcode.io/problems/walking-robot-simulation/question
 
 ```js
-
+class Solution {
+  robotSim(commands, obstacles) {
+    const dir = [
+      [0, 1],
+      [-1, 0],
+      [0, -1],
+      [1, 0],
+    ];
+    let x = 0,
+      y = 0,
+      k = 40000;
+    let a = [],
+      b = 0;
+    for (let i of obstacles) a.push(i.join(","));
+    for (let i of commands) {
+      const [dx, dy] = dir[k % 4];
+      if (i == -2) k++;
+      else if (i == -1) k--;
+      else {
+        for (let ii = 0; ii < i; ii++) {
+          if (a.includes(x + dx + "," + (y + dy))) break;
+          ((x += dx), (y += dy));
+        }
+        b = Math.max(b, x ** 2 + y ** 2);
+      }
+    }
+    return b;
+  }
+}
 ```
 
 ## Zigzag Conversion
@@ -25876,29 +25911,30 @@ https://neetcode.io/problems/find-median-in-a-data-stream/question
 
 ```js
 class MedianFinder {
-    constructor() {
-        this.a=[];
+  constructor() {
+    this.a = [];
+  }
+  /**
+   *
+   * @param {number} num
+   * @return {void}
+   */
+  addNum(num) {
+    let l = 0,
+      r = this.a.length - 1;
+    while (l <= r) {
+      const m = (l + r) >> 1;
+      [l, r] = this.a[m] < num ? [m + 1, r] : [l, m - 1];
     }
-    /**
-     *
-     * @param {number} num
-     * @return {void}
-     */
-    addNum(num) {
-        let l=0,r=this.a.length-1;
-        while(l<=r){
-            const m=l+r>>1;
-            [l,r]=this.a[m]<num ? [m+1,r] : [l,m-1];
-        }
-        this.a.splice(l, 0, num);
-    }
-    /**
-     * @return {number}
-     */
-    findMedian() {
-        const n=this.a.length;
-        return n%2 ? this.a[n>>1] : (this.a[(n>>1)-1]+this.a[n>>1])/2
-    }
+    this.a.splice(l, 0, num);
+  }
+  /**
+   * @return {number}
+   */
+  findMedian() {
+    const n = this.a.length;
+    return n % 2 ? this.a[n >> 1] : (this.a[(n >> 1) - 1] + this.a[n >> 1]) / 2;
+  }
 }
 ```
 
