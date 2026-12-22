@@ -25486,7 +25486,32 @@ class Solution {
 https://neetcode.io/problems/zigzag-conversion/question
 
 ```js
-
+class Solution {
+  /**
+   * @param {string} s
+   * @param {number} numRows
+   * @return {string}
+   */
+  convert(s, numRows) {
+    const n = s.length,
+      k = (numRows - 1) * 2;
+    if (numRows == 1 || numRows >= n) return s;
+    let a = "";
+    let b = 0;
+    while (k * b < n) a += s[k * b++];
+    for (let i = 1; i < numRows - 1; i++) {
+      b = i;
+      while (b < n) {
+        a += s[b];
+        if (b + k - i * 2 < n) a += s[b + k - i * 2];
+        b += k;
+      }
+    }
+    b = numRows - 1;
+    while (b < n) ((a += s[b]), (b += k));
+    return a;
+  }
+}
 ```
 
 ## Rotating the Box
