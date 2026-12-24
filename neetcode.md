@@ -25519,7 +25519,30 @@ class Solution {
 https://neetcode.io/problems/rotating-the-box/question
 
 ```js
-
+class Solution {
+  /**
+   * @param {character[][]} box
+   * @return {character[][]}
+   */
+  rotateTheBox(box) {
+    const m = box.length,
+      n = box[0].length;
+    let a = Array(n)
+      .fill()
+      .map(() => Array(m).fill("."));
+    for (let i = 0; i < m; i++) {
+      let k = n - 1;
+      for (let j = n - 1; j >= 0; j--) {
+        if (box[i][j] == "#") a[k--][m - i - 1] = "#";
+        else if (box[i][j] == "*") {
+          a[j][m - i - 1] = "*";
+          k = j - 1;
+        }
+      }
+    }
+    return a;
+  }
+}
 ```
 
 ## Sum of Square Numbers
@@ -25527,7 +25550,19 @@ https://neetcode.io/problems/rotating-the-box/question
 https://neetcode.io/problems/sum-of-square-numbers/question
 
 ```js
-
+class Solution {
+  /**
+   * @param {number} c
+   * @return {boolean}
+   */
+  judgeSquareSum(c) {
+    if (c < 3) return true;
+    for (let i = 0; i ** 2 < c; i++) {
+      if (Number.isInteger((c - i ** 2) ** 0.5)) return true;
+    }
+    return false;
+  }
+}
 ```
 
 ## Find Missing Observations
