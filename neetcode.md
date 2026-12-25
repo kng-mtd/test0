@@ -1906,6 +1906,24 @@ https://neetcode.io/problems/set-mismatch/question
  * @return {number[]}
  */
 const findErrorNums = (nums) => {
+  nums.sort((x1, x2) => x1 - x2);
+  const n = nums.length;
+  let i = 1;
+  while (nums[i] != nums[i - 1]) i++;
+  let a = nums[i],
+    b = a;
+  for (let i of nums) b ^= i;
+  for (let i = 1; i <= n; i++) b ^= i;
+  return [a, b];
+};
+```
+
+```js
+/*
+ * @param {number[]} nums
+ * @return {number[]}
+ */
+const findErrorNums = (nums) => {
   const n = nums.length;
   const a1 = nums.reduce((a, x) => a + x, 0);
   const b1 = (n * (n + 1)) / 2;
@@ -25570,7 +25588,24 @@ class Solution {
 https://neetcode.io/problems/find-missing-observations/question
 
 ```js
-
+class Solution {
+  /**
+   * @param {number[]} rolls
+   * @param {number} mean
+   * @param {number} n
+   * @return {number[]}
+   */
+  missingRolls(rolls, mean, n) {
+    const a = rolls.reduce((a, x) => a + x);
+    const b = mean * (rolls.length + n) - a;
+    if (b < n || b > 6 * n) return [];
+    const c = Math.floor(b / n);
+    const d = b % n;
+    const e = new Array(n).fill(c);
+    for (let i = 0; i < d; i++) e[i]++;
+    return e;
+  }
+}
 ```
 
 ## Minimum Time Difference
