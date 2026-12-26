@@ -2513,12 +2513,10 @@ https://neetcode.io/problems/final-prices-with-a-special-discount-in-a-shop/ques
  * @return {number[]}
  */
 const finalPrices = (prices) => {
-  const a = [];
+  let a = [];
   for (let i = 0; i < prices.length; i++) {
-    while (a.length && prices[a.at(-1)] >= prices[i]) {
-      const j = a.pop();
-      prices[j] -= prices[i];
-    }
+    const b = prices[i];
+    while (a.length && prices[a.at(-1)] >= b) prices[a.pop()] -= b;
     a.push(i);
   }
   return prices;
@@ -9534,17 +9532,17 @@ class Solution {
    * @return {number[]}
    */
   dailyTemperatures(temperatures) {
-    const n = temperatures.length;
-    let a = Array(n).fill(0),
-      b = [];
-    for (let i = 0; i < n; i++) {
-      while (b.length && temperatures[i] > temperatures[b.at(-1)]) {
-        const c = b.pop();
-        a[c] = i - c;
+    let a = [];
+    for (let i = 0; i < temperatures.length; i++) {
+      let b = temperatures[i];
+      while (a.length && temperatures[a.at(-1)] < b) {
+        const ii = a.pop();
+        temperatures[ii] = i - ii;
       }
-      b.push(i);
+      a.push(i);
     }
-    return a;
+    while (a.length) temperatures[a.pop()] = 0;
+    return temperatures;
   }
 }
 ```
