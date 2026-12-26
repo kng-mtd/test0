@@ -631,13 +631,13 @@ class Solution {
    * @return {number}
    */
   findMaxConsecutiveOnes(nums) {
-    let a0 = 0,
-      a = 0;
+    let a = 0,
+      b = 0;
     for (let i of nums) {
-      a = i ? a + 1 : 0;
-      a0 = a > a0 ? a : a0;
+      b = i == 1 ? b + 1 : 0;
+      a = Math.max(a, b);
     }
-    return a0;
+    return a;
   }
 }
 ```
@@ -1090,15 +1090,14 @@ class Solution {
    * @return {number[]}
    */
   findDisappearedNumbers(nums) {
-    for (let i = 0; i < nums.length; i++) {
-      let idx = Math.abs(nums[i]) - 1;
-      if (nums[idx] > 0) nums[idx] *= -1;
+    const n = nums.length;
+    for (let i = 0; i < n; i++) {
+      const ii = Math.abs(nums[i]) - 1;
+      if (nums[ii] > 0) nums[ii] = -nums[ii];
     }
-    let res = [];
-    for (let i = 0; i < nums.length; i++) {
-      if (nums[i] > 0) res.push(i + 1);
-    }
-    return res;
+    const a = [];
+    for (let i = 0; i < n; i++) if (nums[i] > 0) a.push(i + 1);
+    return a;
   }
 }
 ```
@@ -10042,6 +10041,36 @@ const sumSubarrayMins = (arr) => {
       a = (a + arr[m] * c) % M;
     }
     b.push(i);
+  }
+  return a;
+};
+```
+
+## Exclusive Time of Functions
+
+https://leetcode.com/problems/exclusive-time-of-functions/description/
+
+```js
+/**
+ * @param {number} n
+ * @param {string[]} logs
+ * @return {number[]}
+ */
+const exclusiveTime = (n, logs) => {
+  let a = Array(n).fill(0),
+    b = [],
+    c = 0;
+  for (let i of logs) {
+    const [i0, i1, i2] = i.split(":");
+    if (i1 == "start") {
+      if (b.length) a[+b.at(-1)] += i2 - c;
+      b.push(i0);
+      c = +i2;
+    } else {
+      a[+i0] += i2 - c + 1;
+      b.pop();
+      c = +i2 + 1;
+    }
   }
   return a;
 };
@@ -25613,7 +25642,24 @@ class Solution {
 https://neetcode.io/problems/minimum-time-difference/question
 
 ```js
-
+class Solution {
+  /**
+   * @param {string[]} timePoints
+   * @return {number}
+   */
+  findMinDifference(timePoints) {
+    const n = timePoints.length;
+    let a = [];
+    for (let i of timePoints) {
+      const [h, m] = i.split(":").map(Number);
+      a.push(h * 60 + m);
+    }
+    a.sort((x1, x2) => x1 - x2);
+    let c = Infinity;
+    for (let i = 1; i < a.length; i++) c = Math.min(c, a[i] - a[i - 1]);
+    return Math.min(c, a[0] + 1440 - a.at(-1));
+  }
+}
 ```
 
 ## Minimum Operations to Make a Uni-Value Grid
