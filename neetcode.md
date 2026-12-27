@@ -2432,7 +2432,7 @@ class MyStack {
    * @return {number}
    */
   top() {
-    return this.a[this.a.length - 1];
+    return this.a.at(-1);
   }
 
   /*
@@ -2458,7 +2458,8 @@ class MyStack {
 https://neetcode.io/problems/implement-queue-using-stacks/question
 
 ```js
-class MyQueue {
+class MyQueue {(this.a.length > 0) this.b.push(this.a.pop());
+    }
   constructor() {
     this.a = [];
   }
@@ -2501,6 +2502,53 @@ class MyQueue {
  * var param_3 = obj.peek()
  * var param_4 = obj.empty()
  */
+```
+
+```js
+var MyQueue = function () {
+  this.a = [];
+  this.b = [];
+};
+
+/**
+ * @param {number} x
+ * @return {void}
+ */
+MyQueue.prototype.push = function (x) {
+  this.a.push(x);
+};
+
+/**
+ * @return {number}
+ */
+MyQueue.prototype.pop = function () {
+  this._move();
+  return this.b.pop();
+};
+
+/**
+ * @return {number}
+ */
+MyQueue.prototype.peek = function () {
+  this._move();
+  return this.b.at(-1);
+};
+
+/**
+ * @return {boolean}
+ */
+MyQueue.prototype.empty = function () {
+  return !this.a.length && !this.b.length;
+};
+
+/**
+ * @return {void}
+ */
+MyQueue.prototype._move = function () {
+  if (!this.b.length) {
+    while (this.a.length > 0) this.b.push(this.a.pop());
+  }
+};
 ```
 
 ## Final Prices With a Special Discount in a Shop
@@ -6292,10 +6340,27 @@ class Solution {
    * @return {number[]}
    */
   plusOne(digits) {
-    const a = digits.join("") * 1 + 1;
+    const a = +digits.join("") + 1;
     return Array.from(a + "").map(Number);
   }
 }
+```
+
+```js
+/**
+ * @param {number[]} digits
+ * @return {number[]}
+ */
+var plusOne = function (digits) {
+  let i = digits.length - 1;
+  digits[i] += 1;
+  while (i > 0 && digits[i] > 9) {
+    digits[i] = 0;
+    digits[i - 1] += 1;
+    i--;
+  }
+  return digits[0] > 9 ? [1, 0, ...digits.slice(1)] : digits;
+};
 ```
 
 ## Palindrome Number
@@ -10071,6 +10136,33 @@ const exclusiveTime = (n, logs) => {
     }
   }
   return a;
+};
+```
+
+## Remove Duplicate Letters
+
+https://leetcode.com/problems/remove-duplicate-letters/description/
+
+```js
+/**
+ * @param {string} s
+ * @return {string}
+ */
+const removeDuplicateLetters = (s) => {
+  const n = s.length;
+  let a = {},
+    b = {},
+    c = [];
+  for (let i = 0; i < n; i++) a[s[i]] = i;
+  for (let i in a) b[i] = false;
+  for (let i = 0; i < n; i++) {
+    const ii = s[i];
+    if (b[ii]) continue;
+    while (c.length && c.at(-1) > ii && i < a[c.at(-1)]) b[c.pop()] = false;
+    c.push(ii);
+    b[ii] = true;
+  }
+  return c.join("");
 };
 ```
 
@@ -25665,7 +25757,24 @@ class Solution {
 https://neetcode.io/problems/minimum-operations-to-make-a-uni-value-grid/question
 
 ```js
-
+class Solution {
+  /**
+   * @param {number[][]} grid
+   * @param {number} x
+   * @return {number}
+   */
+  minOperations(grid, x) {
+    let a = grid.flat();
+    const b = Math.min(...a);
+    for (let i of a) if ((i - b) % x != 0) return -1;
+    a = a.map((i) => (i - b) / x);
+    a.sort((x1, x2) => x1 - x2);
+    const c = a[a.length >> 1];
+    let d = 0;
+    for (let i of a) d += Math.abs(i - c);
+    return d;
+  }
+}
 ```
 
 ## Largest Submatrix With Rearrangements
