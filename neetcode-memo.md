@@ -881,6 +881,14 @@ console.log(dijkstra(n, a, 0));
 
 ## Heap
 
+Keep an array, to which new elements are added, in a constantly sorted state.
+Javascript does not has heap function, so implement your own heap functions.
+Or keep the sorted order using binary search instead of a heap.
+
+```js
+
+```
+
 ```js
 class Heap {
   constructor(cmp = (x1, x2) => x1 - x2) {
@@ -979,6 +987,46 @@ for (let x of data) {
   const median = mf.addAndFindMedian(x);
   console.log({ x, median });
 }
+```
+
+min-heap using binary search
+
+```js
+function findIndex(arr, value) {
+  let l = 0,
+    r = arr.length;
+  while (l < r) {
+    const m = (l + r) >> 1;
+    [l, r] = arr[m] < value ? [m + 1, r] : [l, m];
+    // [l, r] = arr[m] > value ? [m + 1, r] : [l, m]; // max-heap
+  }
+  return l;
+}
+
+function insertSorted(arr, value) {
+  const idx = findIndex(arr, value);
+  arr.splice(idx, 0, value);
+  return idx;
+}
+
+function removeSorted(arr, value) {
+  const idx = findIndex(arr, value);
+  if (idx < arr.length && arr[idx] == value) {
+    arr.splice(idx, 1);
+    return true;
+  }
+  return false;
+}
+
+const nums = [];
+insertSorted(nums, 10);
+insertSorted(nums, 3);
+insertSorted(nums, 7);
+insertSorted(nums, 7);
+console.log(nums); // [3, 7, 7, 10]
+
+removeSorted(nums, 7);
+console.log(nums); // [3, 7, 10]
 ```
 
 ---
