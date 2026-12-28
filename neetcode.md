@@ -25782,7 +25782,24 @@ class Solution {
 https://neetcode.io/problems/largest-submatrix-with-rearrangements/question
 
 ```js
-
+class Solution {
+  /**
+   * @param {number[][]} matrix
+   * @return {number}
+   */
+  largestSubmatrix(matrix) {
+    const m = matrix.length,
+      n = matrix[0].length;
+    let a = Array(n).fill(0),
+      b = 0;
+    for (let i = 0; i < m; i++) {
+      for (let j = 0; j < n; j++) a[j] = matrix[i][j] ? a[j] + 1 : 0;
+      let c = [...a].sort((x1, x2) => x2 - x1);
+      for (let j = 0; j < n; j++) b = Math.max(b, c[j] * (j + 1));
+    }
+    return b;
+  }
+}
 ```
 
 ## Tuple with Same Product
