@@ -4923,13 +4923,36 @@ class Solution {
    * @return {number}
    */
   lastStoneWeight(stones) {
-    this.stones = stones;
-    while (this.stones.length > 1) {
-      this.stones.sort((x1, x2) => x1 - x2);
-      const b = this.stones.pop() - this.stones.pop();
-      if (b) this.stones.push(b);
+    while (stones.length > 1) {
+      stones.sort((x1, x2) => x1 - x2);
+      const b = stones.pop() - stones.pop();
+      if (b) stones.push(b);
     }
-    return this.stones[0] ?? 0;
+    return stones[0] ?? 0;
+  }
+}
+```
+
+```js
+class Solution {
+  /**
+   * @param {number[]} stones
+   * @return {number}
+   */
+  lastStoneWeight(stones) {
+    stones.sort((x1, x2) => x1 - x2);
+    while (stones.length > 1) {
+      const a = stones.pop() - stones.pop();
+      if (!a) continue;
+      let l = 0,
+        r = stones.length;
+      while (l < r) {
+        const m = (l + r) >> 1;
+        [l, r] = stones[m] < a ? [m + 1, r] : [l, m];
+      }
+      stones.splice(l, 0, a);
+    }
+    return stones[0] ?? 0;
   }
 }
 ```
@@ -6513,6 +6536,40 @@ class Solution {
     let b = 0;
     for (let i = 1; i < n; i++) b = a[i] - a[i - 1] > b ? a[i] - a[i - 1] : b;
     return b;
+  }
+}
+```
+
+## Check if Two Chessboard Squares Have the Same Color
+
+https://neetcode.io/problems/check-if-two-chessboard-squares-have-the-same-color/question
+
+```js
+class Solution {
+  /**
+   * @param {string} coordinate1
+   * @param {string} coordinate2
+   * @return {boolean}
+   */
+  checkTwoChessboards(coordinate1, coordinate2) {
+    const [a0, a1] = coordinate1.split("").map((x) => x.charCodeAt()),
+      [b0, b1] = coordinate2.split("").map((x) => x.charCodeAt());
+    return !((a0 % 2 == b0 % 2) ^ (a1 % 2 == b1 % 2));
+  }
+}
+```
+
+```js
+class Solution {
+  /**
+   * @param {string} coordinate1
+   * @param {string} coordinate2
+   * @return {boolean}
+   */
+  checkTwoChessboards(coordinate1, coordinate2) {
+    const a = coordinate1.charCodeAt(0) - coordinate2.charCodeAt(0),
+      b = coordinate1[1] - coordinate2[1];
+    return !((a + b) & 1);
   }
 }
 ```
